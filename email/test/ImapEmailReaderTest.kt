@@ -183,6 +183,10 @@ class ImapEmailReaderTest {
     verify(exactly = 0) { message.setFlag(Flags.Flag.SEEN, true) }
   }
 
+  @Test fun `fetches message bodies with peek so that a failed message stays unread`() {
+    expect(ImapEmailReader().session.getProperty("mail.imaps.peek")).toEqual("true")
+  }
+
   @Test fun `processAndDelete deletes messages that were processed`() {
     val message = spyk(message())
     every { folder.search(any()) } returns arrayOf(message)

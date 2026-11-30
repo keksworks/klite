@@ -21,7 +21,8 @@ open class ImapEmailReader(
     it["mail.imaps.host"] = Config.required("IMAP_HOST")
     it["mail.imaps.port"] = Config.optional("IMAP_PORT", "993")
     it["mail.imaps.ssl.protocols"] = "TLSv1.2"
-    it["mail.imaps.auth"] = true
+    it["mail.imaps.auth"] = "true"
+    it["mail.imaps.peek"] = "true"
     it["mail.imaps.connectiontimeout"] = timeout.inWholeMilliseconds.toString()
     it["mail.imaps.timeout"] = timeout.inWholeMilliseconds.toString()
     it["mail.imaps.writetimeout"] = timeout.inWholeMilliseconds.toString()
@@ -29,7 +30,7 @@ open class ImapEmailReader(
   private val authenticator: Authenticator = object: Authenticator() {
     override fun getPasswordAuthentication() = PasswordAuthentication(imapUser, Config.required("IMAP_PASS"))
   },
-  private val session: Session = Session.getInstance(props, authenticator),
+  internal val session: Session = Session.getInstance(props, authenticator),
   private val folderName: String = Config.optional("IMAP_FOLDER", "INBOX"),
 ) {
   private val log = logger()
