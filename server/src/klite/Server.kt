@@ -65,7 +65,7 @@ class Server(
   fun onStop(handler: Runnable) { onStopHandlers += handler }
 
   fun stop(delaySec: Int = Config.shutdownTimeoutSec) {
-    log.info("Stopping gracefully")
+    log.info("Stopping gracefully, active requests: ${requestsActive.get()}, waiting up to $delaySec sec")
     beforeStopHandlers.reversed().forEach { it.run() }
     http.stop(delaySec)
     workerPool.shutdownNow()
