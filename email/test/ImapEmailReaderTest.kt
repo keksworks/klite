@@ -249,6 +249,69 @@ class ImapEmailReaderTest {
     verify(exactly = 2) { folder.copyMessages(any(), archive) }
   }
 
+  @Test fun `keeps the store connected between calls`() {
+    every { store.isConnected } returns true
+    reader.fetch()
+    reader.fetch()
+    verify(exactly = 1) { session.store }
+    verify(exactly = 1) { store.connect() }
+    verify(exactly = 0) { store.close() }
+  }
+
+  @Test fun `reconnects when the server has closed the session`() {
+    val newStore = mockk<Store>(relaxed = true)
+    val newFolder = mockk<Folder>(relaxed = true)
+    every { store.isConnected } returns false
+    every { newStore.getFolder(any<String>()) } returns newFolder
+    every { newFolder.search(any()) } returns emptyArray()
+    every { session.store } returnsMany listOf(store, newStore)
+
+    reader.fetch()
+    reader.fetch()
+
+    verify(exactly = 1) { store.close() }
+    verify(exactly = 1) { newStore.connect() }
+    verify { newFolder.open(Folder.READ_ONLY) }
+  }
+
+  @Test fun `reconnects and retries when the session dies while opening the folder`() {
+    val newStore = mockk<Store>(relaxed = true)
+    val newFolder = mockk<Folder>(relaxed = true)
+    every { store.isConnected } returns false
+    every { newStore.getFolder(any<String>()) } returns newFolder
+    every { newFolder.search(any()) } returns emptyArray()
+    val stores = ArrayDeque(listOf(store, newStore))
+    every { session.store } answers { stores.removeFirst() }
+    every { folder.open(any()) } throws MessagingException("* BYE JavaMail Exception: Session expired")
+
+    expect(reader.fetch()).toEqual(emptyList())
+
+    verify(exactly = 1) { newStore.connect() }
+    verify { newFolder.open(Folder.READ_ONLY) }
+  }
+
+  @Test fun `reports folder errors without reconnecting`() {
+    every { store.isConnected } returns true
+    every { folder.open(any()) } throws FolderNotFoundException(folder)
+
+    expect(runCatching { reader.fetch() }.isFailure).toEqual(true)
+
+    verify(exactly = 1) { store.connect() }
+    verify(exactly = 0) { store.close() }
+  }
+
+  @Test fun `does not retry when the handler fails`() {
+    val message = spyk(message())
+    every { folder.search(any()) } returns arrayOf(message)
+    every { store.isConnected } returns true
+    val processed = mutableListOf<String?>()
+
+    expect(runCatching { reader.process { processed += it.subject; throw MessagingException("sending failed") } }.isFailure).toEqual(true)
+
+    expect(processed).toContainExactly("Subject")
+    verify(exactly = 1) { store.connect() }
+  }
+
   private fun message(block: MimeMessage.() -> Unit = {}) = MimeMessage(Session.getInstance(Properties())).apply {
     setFrom(InternetAddress("from@example.com"))
     subject = "Subject"

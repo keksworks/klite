@@ -12,6 +12,7 @@
 * email: `EmailMessage` exposes raw headers via `headers(name)`, `replyTo` and `deliveredTo` are now derived from those headers
 * email: `IMAP_HOST` is now required
 * email: `ImapEmailReader` now has connection, read and write timeouts, configurable via `IMAP_TIMEOUT_SEC` (defaults to 30) or `timeout` constructor param
+* email: `ImapEmailReader` keeps the store connected between calls and reconnects only when the session was lost, so a frequent poll doesn't log in on every run
 * email: `ImapEmailReader` fetches message bodies with PEEK, so a message is marked seen only after its handler succeeds and a failed one is retried on the next run
 
 # 2.1.4

@@ -35,6 +35,9 @@ open class ImapEmailReader(
 ) {
   private val log = logger()
 
+  /** The authenticated store is kept open between calls, as providers such as Gmail throttle frequent logins */
+  private var store: Store? = null
+
   companion object {
     val unseen = FlagTerm(Flags(SEEN), false)
     val notDeleted = FlagTerm(Flags(DELETED), false)
@@ -75,16 +78,44 @@ open class ImapEmailReader(
     }, handler)
   }
 
-  /** Opens [folderName] with the given [mode], passing it to [block], then closes everything */
-  fun <T> useFolder(mode: Int = READ_ONLY, block: Folder.() -> T): T {
-    val store = session.store
-    store.connect()
-    return store.use { store ->
-      store.getFolder(folderName).use { folder ->
-        folder.open(mode)
-        folder.block()
-      }
+  /**
+   * Opens [folderName] with the given [mode], passing it to [block], then closes the folder.
+   * The store itself stays connected between calls and is replaced only when its session has died,
+   * so that a frequent poll doesn't reconnect (and log in) on every run.
+   */
+  fun <T> useFolder(mode: Int = READ_ONLY, block: Folder.() -> T): T = synchronized(this) {
+    val folder = try {
+      openFolder(mode)
+    } catch (e: MessagingException) {
+      // a session lost between calls fails the first command, so reconnect and retry once;
+      // while a fresh connection or a protocol error is reported as before
+      val connected = store
+      if (connected == null || connected.isConnected) throw e
+      log.info("IMAP session lost, reconnecting")
+      disconnect()
+      openFolder(mode)
     }
+    folder.use { it.block() }
+  }
+
+  private fun openFolder(mode: Int): Folder = connectedStore().getFolder(folderName).apply { open(mode) }
+
+  /** Reuses the opened store, replacing it when the server has closed the session, or it timed out */
+  private fun connectedStore(): Store {
+    store?.let {
+      if (it.isConnected) return it
+      log.info("IMAP connection closed, reconnecting")
+      disconnect()
+    }
+    return session.store.also {
+      it.connect()
+      store = it
+    }
+  }
+
+  private fun disconnect() {
+    val _ = runCatching { store?.close() }
+    store = null
   }
 }
 

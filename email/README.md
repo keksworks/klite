@@ -56,3 +56,8 @@ To fetch messages without changing any flags, use `fetch()`, e.g. `reader.fetch(
 not marked as deleted, including the ones already seen.
 
 Use `ImapEmailReader.useFolder` for lower-level access (e.g. to set custom flags).
+
+The reader authenticates once and keeps the store connected between calls, reconnecting only when the server has closed
+the session or the connection timed out. Keep a single reader instance for the application instead of creating one per run,
+as providers such as Gmail throttle frequent logins: reading every minute with a fresh connection is 1440 logins a day and
+gets answered with slow or hanging authentication.
