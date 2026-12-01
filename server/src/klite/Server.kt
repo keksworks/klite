@@ -67,8 +67,7 @@ class Server(
   fun stop(delaySec: Int = Config.shutdownTimeoutSec) {
     log.info("Stopping gracefully")
     beforeStopHandlers.reversed().forEach { it.run() }
-    // TODO: https://bugs.openjdk.org/browse/JDK-8304065 - already fixed, can drop workaround soon
-    http.stop(if (requestsActive.get() == 0) 0 else delaySec)
+    http.stop(delaySec)
     workerPool.shutdownNow()
     onStopHandlers.reversed().forEach { it.run() }
   }
