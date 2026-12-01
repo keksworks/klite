@@ -34,10 +34,13 @@ class JobRunnerTest {
     }
   }
 
-  @Test fun `adds shutdown handler`() {
+  @Test fun `adds shutdown handlers`() {
     val server = mockk<Server>(relaxed = true)
     runner.install(server)
-    verify { server.onStop(any()) }
+    verify {
+      server.beforeStop(any())
+      server.onStop(any())
+    }
   }
 
   @Test fun `gracefulStop waits for jobs to stop`() {

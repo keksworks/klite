@@ -60,5 +60,15 @@ class ServerTest {
     expect(server.renderers).toContain(body)
     expect(server.parsers).toContain(body)
   }
+
+  @Test fun `stop handlers run before and after HTTP shutdown`() {
+    val events = mutableListOf<String>()
+    val server = Server(listen = InetSocketAddress(0))
+    server.beforeStop { events += "beforeStop" }
+    server.onStop { events += "onStop" }
+    server.start(gracefulStopDelaySec = -1)
+    server.stop(0)
+    expect(events).toEqual(mutableListOf("beforeStop", "onStop"))
+  }
 }
 

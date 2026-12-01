@@ -58,11 +58,15 @@ class Server(
     if (gracefulStopDelaySec >= 0) getRuntime().addShutdownHook(thread(start = false) { stop(gracefulStopDelaySec) })
   }
 
+  private val beforeStopHandlers = mutableListOf<Runnable>()
+  fun beforeStop(handler: Runnable) { beforeStopHandlers += handler }
+
   private val onStopHandlers = mutableListOf<Runnable>()
   fun onStop(handler: Runnable) { onStopHandlers += handler }
 
   fun stop(delaySec: Int = Config.shutdownTimeoutSec) {
     log.info("Stopping gracefully")
+    beforeStopHandlers.reversed().forEach { it.run() }
     http.stop(if (requestsActive.get() == 0) 0 else delaySec)
     workerPool.shutdownNow()
     onStopHandlers.reversed().forEach { it.run() }

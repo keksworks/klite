@@ -58,6 +58,7 @@ open class JobRunner(
   }
 
   override fun install(server: Server) {
+    server.beforeStop { workerPool.shutdownNow() }
     server.onStop(::gracefulStop)
   }
 
