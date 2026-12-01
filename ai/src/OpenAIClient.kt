@@ -84,5 +84,5 @@ internal val instantAsInt = object: ValueConverter<Any?>() {
     else -> o
   }
   override fun from(o: Any?, type: KType?) =
-    if (o is String && type?.classifier == Instant::class) Instant.ofEpochSecond(o.toDouble().toLong()) else o
+    if (o is String && type?.classifier == Instant::class) Instant.ofEpochMilli((o.toDouble() * 1000).toLong()) else o
 }
