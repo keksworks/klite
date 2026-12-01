@@ -6,14 +6,17 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.spyk
 import io.mockk.verify
+import klite.Config
 import klite.RequestIdGenerator
 import klite.Server
 import klite.jdbc.Transaction
+import klite.shutdownTimeoutSec
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit.MILLISECONDS
+import java.util.concurrent.TimeUnit.SECONDS
 import javax.sql.DataSource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -35,6 +38,14 @@ class JobRunnerTest {
     val server = mockk<Server>(relaxed = true)
     runner.install(server)
     verify { server.onStop(any()) }
+  }
+
+  @Test fun `gracefulStop waits for jobs to stop`() {
+    runner.gracefulStop()
+    verify {
+      executor.shutdownNow()
+      executor.awaitTermination(Config.shutdownTimeoutSec.toLong(), SECONDS)
+    }
   }
 
   @Test fun runInTransaction() {

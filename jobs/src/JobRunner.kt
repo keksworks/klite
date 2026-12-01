@@ -125,8 +125,9 @@ open class JobRunner(
     if (LocalDate.now().dayOfMonth == dayOfMonth) job.run()
   }, at = at)
 
-  open fun gracefulStop() {
+  open fun gracefulStop(timeoutSec: Int = Config.shutdownTimeoutSec) {
     workerPool.shutdownNow()
-    workerPool.awaitTermination(10, SECONDS)
+    if (!workerPool.awaitTermination(timeoutSec.toLong(), SECONDS))
+      log.warn("Jobs did not stop within $timeoutSec sec")
   }
 }

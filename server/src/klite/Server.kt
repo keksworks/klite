@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 val Config.port: Int get() = optional("PORT", "8080").toInt()
+val Config.shutdownTimeoutSec: Int get() = optional("SHUTDOWN_TIMEOUT_SEC", "5").toInt()
 
 class Server(
   val listen: InetSocketAddress = InetSocketAddress(Config.port),
@@ -50,7 +51,7 @@ class Server(
 
   val address: InetSocketAddress get() = http.address ?: error("Server not started")
 
-  fun start(gracefulStopDelaySec: Int = 3, socketBacklog: Int = 2048) {
+  fun start(gracefulStopDelaySec: Int = Config.shutdownTimeoutSec, socketBacklog: Int = 2048) {
     http.bind(listen, socketBacklog)
     log.info("Listening on http://${if (address.address.isAnyLocalAddress) "localhost" else address.hostString}:${address.port}")
     http.start()
@@ -60,7 +61,7 @@ class Server(
   private val onStopHandlers = mutableListOf<Runnable>()
   fun onStop(handler: Runnable) { onStopHandlers += handler }
 
-  fun stop(delaySec: Int = 1) {
+  fun stop(delaySec: Int = Config.shutdownTimeoutSec) {
     log.info("Stopping gracefully")
     http.stop(if (requestsActive.get() == 0) 0 else delaySec)
     workerPool.shutdownNow()
