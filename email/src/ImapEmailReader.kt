@@ -83,9 +83,11 @@ open class ImapEmailReader(
    * The store itself stays connected between calls and is replaced only when its session has died,
    * so that a frequent poll doesn't reconnect (and log in) on every run.
    */
-  fun <T> useFolder(mode: Int = READ_ONLY, block: Folder.() -> T): T = synchronized(this) {
-    val folder = try {
-      openFolder(mode)
+  fun <T> useFolder(mode: Int = READ_ONLY, block: Folder.() -> T): T = openFolder(mode).use { it.block() }
+
+  private fun openFolder(mode: Int): Folder = synchronized(this) {
+    try {
+      connectedStore().folder(mode)
     } catch (e: MessagingException) {
       // a session lost between calls fails the first command, so reconnect and retry once;
       // while a fresh connection or a protocol error is reported as before
@@ -93,12 +95,11 @@ open class ImapEmailReader(
       if (connected == null || connected.isConnected) throw e
       log.info("IMAP session lost, reconnecting")
       disconnect()
-      openFolder(mode)
+      connectedStore().folder(mode)
     }
-    folder.use { it.block() }
   }
 
-  private fun openFolder(mode: Int): Folder = connectedStore().getFolder(folderName).apply { open(mode) }
+  private fun Store.folder(mode: Int): Folder = getFolder(folderName).apply { open(mode) }
 
   /** Reuses the opened store, replacing it when the server has closed the session, or it timed out */
   private fun connectedStore(): Store {

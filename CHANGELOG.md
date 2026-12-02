@@ -13,6 +13,7 @@
 * email: `IMAP_HOST` is now required
 * email: `ImapEmailReader` now has connection, read and write timeouts, configurable via `IMAP_TIMEOUT_SEC` (defaults to 30) or `timeout` constructor param
 * email: `ImapEmailReader` keeps the store connected between calls and reconnects only when the session was lost, so a frequent poll doesn't log in on every run
+* email: `ImapEmailReader` no longer holds its lock while the folder is in use, so a long-running `useFolder` (e.g. an IDLE-style listener) doesn't block `process`/`fetch` in other threads
 * email: `ImapEmailReader` fetches message bodies with PEEK, so a message is marked seen only after its handler succeeds and a failed one is retried on the next run
 
 # 2.1.4
