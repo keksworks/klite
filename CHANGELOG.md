@@ -1,4 +1,6 @@
 # Unreleased
+* json: `toJsonSchema()` accepts `skipFields` to omit optional properties from the generated schema
+* jdbc/jobs: `DbLock` extracted from `JobRunner` for acquiring a named advisory lock for any task, reusing the transaction connection when one is active
 * server: routes log and metrics report the original path definitions (e.g. `/users/:id`) instead of derived regex/OpenAPI paths
 * server: detect FB-embedded browsers and report them as `FBAN/FBIOS` in `Browser`
 * server/jobs: `SHUTDOWN_TIMEOUT_SEC` (defaults to 5) configures the graceful shutdown timeout for both requests and jobs

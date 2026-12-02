@@ -12,7 +12,8 @@ import kotlin.reflect.KType
 import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.full.primaryConstructor
 
-fun KType.toJsonSchema(response: Boolean = false): Map<String, Any?>? {
+/** @param skipFields names of optional properties to omit from the generated schema */
+fun KType.toJsonSchema(response: Boolean = false, skipFields: Set<String> = emptySet()): Map<String, Any?>? {
   val cls = classifier as? KClass<*> ?: return null
   if (cls.qualifiedName?.startsWith("kotlin.Function") == true) return null // workaround for https://youtrack.jetbrains.com/issue/KT-83608
   return when {
@@ -24,10 +25,10 @@ fun KType.toJsonSchema(response: Boolean = false): Map<String, Any?>? {
     cls == Double::class -> mapOf("type" to "number", "format" to "double")
     cls.isSubclassOf(Number::class) -> mapOf("type" to "number")
     cls.isSubclassOf(Enum::class) -> mapOf("type" to "string", "enum" to cls.java.enumConstants.toList())
-    cls.isSubclassOf(Array::class) || cls.isSubclassOf(Iterable::class) -> mapOf("type" to "array", "items" to arguments.firstOrNull()?.type?.toJsonSchema(response))
+    cls.isSubclassOf(Array::class) || cls.isSubclassOf(Iterable::class) -> mapOf("type" to "array", "items" to arguments.firstOrNull()?.type?.toJsonSchema(response, skipFields))
     cls.isSubclassOf(Map::class) -> mapOfNotNull("type" to "object",
-      "propertyNames" to arguments.getOrNull(0)?.type?.toJsonSchema(response)?.takeIf { it["type"] == "string" },
-      "additionalProperties" to arguments.getOrNull(1)?.type?.toJsonSchema(response))
+      "propertyNames" to arguments.getOrNull(0)?.type?.toJsonSchema(response, skipFields)?.takeIf { it["type"] == "string" },
+      "additionalProperties" to arguments.getOrNull(1)?.type?.toJsonSchema(response, skipFields))
     cls.isSubclassOf(CharSequence::class) || Converter.supports(cls) && cls != Any::class -> mapOfNotNull("type" to "string", "format" to when (cls) {
       LocalDate::class, Date::class -> "date"
       LocalTime::class -> "time"
@@ -37,10 +38,16 @@ fun KType.toJsonSchema(response: Boolean = false): Map<String, Any?>? {
       UUID::class -> "uuid"
       else -> null
     })
-    else -> mapOfNotNull("type" to "object",
-      "properties" to cls.publicProperties.mapValues { it.value.returnType.toJsonSchema(response) }.takeIf { it.isNotEmpty() },
-      "required" to cls.publicProperties.values.filter { p ->
+    else -> {
+      val required = cls.publicProperties.values.filter { p ->
         !p.returnType.isMarkedNullable && (response || cls.primaryConstructor?.parameters?.find { it.name == p.name }?.isOptional != true)
-      }.map { it.name }.toSet().takeIf { it.isNotEmpty() })
+      }.map { it.name }.toSet()
+      mapOfNotNull("type" to "object",
+        "properties" to cls.publicProperties
+          .filterKeys { it !in skipFields || it in required }
+          .mapValues { it.value.returnType.toJsonSchema(response, skipFields) }
+          .takeIf { it.isNotEmpty() },
+        "required" to required.takeIf { it.isNotEmpty() })
+    }
   }
 }

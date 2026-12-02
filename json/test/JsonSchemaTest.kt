@@ -118,4 +118,12 @@ class JsonSchemaTest {
     val schema = Nullable::class.createType().toJsonSchema()!!
     expect(schema.at("properties").at("x").text("type")).toEqual("string")
   }
+
+  @Test fun `skip fields, including nested ones, but keep required fields`() {
+    val schema = List::class.createType(listOf(KTypeProjection.invariant(Nested::class.createType()))).toJsonSchema(skipFields = setOf("x"))!!
+    expect(schema.at("items").at("properties").keys).toEqual(setOf("y"))
+
+    val required = Hello::class.createType().toJsonSchema(skipFields = setOf("id"))!!
+    expect(required).toEqual(Hello::class.createType().toJsonSchema()!!)
+  }
 }

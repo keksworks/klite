@@ -57,3 +57,4 @@ See [types.ts sample Gradle task](../sample/build.gradle.kts)
 ## Json schema generation
 
 Use [KType.toJsonSchema()](src/JsonSchema.kt) to generate json schema for your data classes, including nested types and enums.
+Pass `skipFields` to omit optional properties (e.g. locally generated system fields) from the generated schema.
