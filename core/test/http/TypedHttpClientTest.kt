@@ -45,9 +45,15 @@ class TypedHttpClientTest {
       expect(logger.messages[1]).notToContain("hello")
     }
   }
+
+  @Test fun `SSE stream end marker is skipped`() {
+    RespondingServer(StatusCode.OK, responseBody = "data: hello\n\ndata: [DONE]\n\n").use { server ->
+      expect(server.client.getSSE<String>("/").toList()).toEqual(listOf("hello"))
+    }
+  }
 }
 
-private class RespondingServer(status: StatusCode, retryCount: Int = 3, logStart: Boolean = false): AutoCloseable {
+private class RespondingServer(status: StatusCode, retryCount: Int = 3, logStart: Boolean = false, responseBody: String = "error"): AutoCloseable {
   private val http = HttpServer.create(InetSocketAddress(0), 0)
   val requests = AtomicInteger()
   val client = object: TypedHttpClient("http://localhost:${http.address.port}", retryCount = retryCount, retryAfter = 0.seconds,
@@ -56,7 +62,7 @@ private class RespondingServer(status: StatusCode, retryCount: Int = 3, logStart
   init {
     http.createContext("/") { exchange ->
       requests.incrementAndGet()
-      val body = "error".toByteArray()
+      val body = responseBody.toByteArray()
       exchange.sendResponseHeaders(status.value, body.size.toLong())
       exchange.responseBody.use { it.write(body) }
     }
