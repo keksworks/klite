@@ -22,6 +22,7 @@ import javax.mail.internet.InternetAddress
 import javax.mail.internet.MimeBodyPart
 import javax.mail.internet.MimeMessage
 import javax.mail.internet.MimeMultipart
+import kotlin.concurrent.thread
 
 class ImapEmailReaderTest {
   init { Config.useEnvFile() }
@@ -310,6 +311,12 @@ class ImapEmailReaderTest {
 
     expect(processed).toContainExactly("Subject")
     verify(exactly = 1) { store.connect() }
+  }
+
+  @Test fun `another thread can use the folder while one is still open`() {
+    every { store.isConnected } returns true
+    val other = reader.useFolder { thread { reader.fetch() }.apply { join(5000) } }
+    expect(other.isAlive).toEqual(false)
   }
 
   private fun message(block: MimeMessage.() -> Unit = {}) = MimeMessage(Session.getInstance(Properties())).apply {
