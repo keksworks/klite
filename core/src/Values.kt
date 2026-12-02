@@ -9,6 +9,7 @@ import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.jvm.javaField
+import kotlin.reflect.jvm.jvmErasure
 
 private val publicPropsCache = ConcurrentHashMap<KClass<*>, Map<String, KProperty1<*, *>>>()
 
@@ -78,7 +79,20 @@ fun KType.convertFrom(value: Any?): Any? = when {
   value is String -> Converter.from(value, this)
   value is Map<*, *> -> convertMap(value)
   value is Iterable<*> -> convertCollection(value)
+  value is Number -> convertNumber(value)
   else -> value
+}
+
+private fun KType.convertNumber(value: Number): Any {
+  val cls = jvmErasure
+  return when {
+    cls == TSID::class -> TSID<Any>(value.toLong())
+    cls == Int::class -> value.toInt()
+    cls == Long::class -> value.toLong()
+    cls == Double::class -> value.toDouble()
+    cls != Number::class && cls.isSubclassOf(Number::class) -> Converter.from(value.toString(), this)
+    else -> value
+  }
 }
 
 private fun KType.convertMap(values: Map<*, *>): Any {

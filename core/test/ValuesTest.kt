@@ -51,9 +51,23 @@ class ValuesTest {
     expect(typeOf<Order>().convertFrom(values)).toEqual(Order(setOf("A", "B"), listOf(Item("x", Status.DONE, listOf("t"))), mapOf("x" to 5)))
   }
 
+  @Test fun `convert numeric values`() {
+    expect(typeOf<Int>().convertFrom(5L)).toEqual(5)
+    expect(typeOf<Float>().convertFrom(4.2)).toEqual(4.2f)
+    expect(typeOf<Decimal>().convertFrom(9.99)).toEqual(Decimal("9.99"))
+    expect(typeOf<TSID<Any>>().convertFrom(123)).toEqual(TSID<Any>(123))
+  }
+
+  @Test fun `convert numeric values in nested objects`() {
+    val values = mapOf("int" to 5L, "long" to 6, "float" to 4.2, "double" to 4, "price" to 9.99, "id" to 123)
+    expect(typeOf<Numbers>().convertFrom(values)).toEqual(Numbers(5, 6L, 4.2f, 4.0, Decimal("9.99"), TSID(123)))
+  }
+
   data class SomeData(val hello: String, val world: Int, val nullable: String? = "default", val list: List<Int> = listOf(1, 2))
   data class AnotherData(val hello: String?)
   enum class Status { NEW, DONE }
   data class Item(val name: String, val status: Status, val tags: List<String> = emptyList())
   data class Order(val ids: Set<String>, val items: List<Item>, val counts: Map<String, Int> = emptyMap())
+  data class Numbers(val int: Int, val long: Long, val float: Float, val double: Double,
+    val price: Decimal? = null, val id: TSID<Any>? = null)
 }
