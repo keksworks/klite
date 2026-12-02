@@ -8,6 +8,7 @@
 * ai: Introduced `CloudFlareClient` for Clairic model, which can extract structured data from documents and images
 * ai: Support for Mistral's fractional timestamps & hide Gemini API key from logs
 * core/json: `JsonHttpClient` has a `logStart` option to log the request separately from the response, enabled for AI clients
+* core: `TypedHttpClient.getSSE/postSSE` skip the `[DONE]` end-of-stream marker sent by OpenAI-compatible APIs (e.g. Nebius Token Factory)
 * email: SmtpEmailSender now logs also CC and BCC recipients
 * email: `EmailMessage` exposes raw headers via `headers(name)`, `replyTo` and `deliveredTo` are now derived from those headers
 * email: `IMAP_HOST` is now required
