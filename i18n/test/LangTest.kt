@@ -6,6 +6,7 @@ import ch.tutteli.atrium.api.verbs.expect
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import klite.Cookie
 import klite.HttpExchange
 import org.junit.jupiter.api.Test
 
@@ -59,7 +60,7 @@ class LangTest {
 
   @Test fun remember() {
     exchange.lang = "et"
-    verify { exchange.cookie(Lang.COOKIE, "et") }
+    verify { exchange.cookie(match<Cookie> { it.name == Lang.COOKIE && it.value == "et" }) }
   }
 
   @Test fun readAvailableLangs() {
