@@ -55,7 +55,7 @@ object Lang {
     javaClass.getResourceAsStream("/$filePath") ?: error("$filePath not found in classpath"))
 }
 
-private fun Translations.resolve(key: String, substitutions: Map<String, String>? = null) =
+private fun Translations.resolve(key: String) =
   key.split('.').fold(this) { more: Any?, k -> (more as? Map<*, *>)?.get(k) }
 
 @Suppress("UNCHECKED_CAST")
