@@ -1,10 +1,12 @@
 package klite.i18n
 
+import klite.Cookie
 import klite.HttpExchange
 import klite.json.JsonMapper
 import klite.json.parse
 import klite.logger
 import klite.warn
+import kotlin.time.Duration.Companion.days
 
 typealias Translations = Map<String, Any>
 private typealias MutableTranslations = MutableMap<String, Any>
@@ -70,7 +72,7 @@ var HttpExchange.lang: String
   get() = Lang.takeIfAvailable(cookie(Lang.COOKIE))
     ?: header("Accept-Language")?.split(',')?.firstNotNullOfOrNull { Lang.takeIfAvailable(it.trim().substringBefore(';').substringBefore('-')) }
     ?: Lang.available.first()
-  set(value) = cookie(Lang.COOKIE, value)
+  set(value) = cookie(Cookie(Lang.COOKIE, value, maxAge = 500.days))
 
 fun HttpExchange.translate(key: String, substitutions: Map<String, String> = emptyMap()) =
   Lang.translate(lang, key, substitutions)
