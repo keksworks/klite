@@ -40,7 +40,7 @@ fun Message.toEmailMessage(): EmailMessage {
     from.first().toNamed(),
     recipientsOfType(RecipientType.TO),
     recipientsOfType(RecipientType.CC),
-    subject,
+    subject ?: "",
     receivedDate?.toInstant() ?: Instant.now(),
     text.toString().takeIf { it.isNotEmpty() },
     html.toString().takeIf { it.isNotEmpty() },

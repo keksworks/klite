@@ -57,6 +57,16 @@ class ImapEmailReaderTest {
     expect(email.attachments).toEqual(emptyMap())
   }
 
+  @Test fun `parses email without a subject`() {
+    val email = MimeMessage(Session.getInstance(Properties())).apply {
+      setFrom(InternetAddress("from@example.com"))
+      setText("Body")
+      saveChanges()
+    }.toEmailMessage()
+
+    expect(email.subject).toEqual("")
+  }
+
   @Test fun `parses multipart with html and attachment`() {
     val email = message {
       setFrom(InternetAddress("from@example.com"))
