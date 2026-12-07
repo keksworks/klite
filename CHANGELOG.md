@@ -1,24 +1,26 @@
-# Unreleased
-* json: `toJsonSchema()` accepts `skipFields` to omit optional properties from the generated schema
-* jdbc/jobs: `DbLock` extracted from `JobRunner` for acquiring a named advisory lock for any task, reusing the transaction connection when one is active
+# 2.1.5
 * server: routes log and metrics report the original path definitions (e.g. `/users/:id`) instead of derived regex/OpenAPI paths
 * server: detect FB-embedded browsers and report them as `FBAN/FBIOS` in `Browser`
 * server/jobs: `SHUTDOWN_TIMEOUT_SEC` (defaults to 5) configures the graceful shutdown timeout for both requests and jobs
 * jobs: stop accepting new runs before the HTTP drain starts and log a warning if they don't stop in time
-* ai: `DataExtractor` avoids sending large files to AI clients when retrying if previous_request_id is available
-* ai: `OpenAIClient` has a `store` param to ask for replay failed questions using cached tokens for non-OpenAI URLs
-* ai: `DataExtractor` skips `id`, `createdAt` and `updatedAt` fields that have default values, for all AI clients
-* ai: Introduced `CloudFlareClient` for Clairic model, which can extract structured data from documents and images
-* ai: Support for Mistral's fractional timestamps & hide Gemini API key from logs
+* json: `toJsonSchema()` accepts `skipFields` to omit optional properties from the generated schema
 * core/json: `JsonHttpClient` has a `logStart` option to log the request separately from the response, enabled for AI clients
 * core: `TypedHttpClient.getSSE/postSSE` skip the `[DONE]` end-of-stream marker sent by OpenAI-compatible APIs (e.g. Nebius Token Factory)
-* email: SmtpEmailSender now logs also CC and BCC recipients
-* email: `EmailMessage` exposes raw headers via `headers(name)`, `replyTo` and `deliveredTo` are now derived from those headers
-* email: `IMAP_HOST` is now required
-* email: `ImapEmailReader` now has connection, read and write timeouts, configurable via `IMAP_TIMEOUT_SEC` (defaults to 30) or `timeout` constructor param
-* email: `ImapEmailReader` keeps the store connected between calls and reconnects only when the session was lost, so a frequent poll doesn't log in on every run
-* email: `ImapEmailReader` no longer holds its lock while the folder is in use, so a long-running `useFolder` (e.g. an IDLE-style listener) doesn't block `process`/`fetch` in other threads
-* email: `ImapEmailReader` fetches message bodies with PEEK, so a message is marked seen only after its handler succeeds and a failed one is retried on the next run
+* ai:
+  * `DataExtractor` avoids sending large files to AI clients when retrying if previous_request_id is available
+  * `OpenAIClient` has a `store` param to ask for replay failed questions using cached tokens for non-OpenAI URLs
+  * `DataExtractor` skips `id`, `createdAt` and `updatedAt` fields that have default values, for all AI clients
+  * Introduced `CloudFlareClient` for Clairic model, which can extract structured data from documents and images
+  * Support for Mistral's fractional timestamps
+  * Gemini API key is now hidden from logs
+* email:
+  * `SmtpEmailSender` now logs also CC and BCC recipients
+  * `EmailMessage` exposes raw headers via `headers(name)`, `replyTo` and `deliveredTo` are now derived from those headers
+  * `IMAP_HOST` is now required
+  * `ImapEmailReader` keeps the store connected between calls and reconnects only when the session was lost, so a poll doesn't login on every run
+  * `ImapEmailReader` fetches message bodies with PEEK, so a message is marked seen only after its handler succeeds and a failed one is retried on the next run
+  * `ImapEmailReader` now has connection, read and write timeouts, configurable via `IMAP_TIMEOUT_SEC` (defaults to 30) or `timeout` constructor param
+  * `ImapEmailReader` no longer holds its lock while the folder is in use, so a long-running `useFolder` (e.g. an IDLE-style listener) doesn't block `process`/`fetch` in other threads
 
 # 2.1.4
 * server: session is no longer loaded from `SessionStore` on every response, only if the request has actually used it - saves a DB query per request with `DBSessionStore`
