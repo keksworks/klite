@@ -6,6 +6,7 @@
 * server/jobs: `SHUTDOWN_TIMEOUT_SEC` (defaults to 5) configures the graceful shutdown timeout for both requests and jobs
 * jobs: stop accepting new runs before the HTTP drain starts and log a warning if they don't stop in time
 * ai: `DataExtractor` avoids sending large files to AI clients when retrying if previous_request_id is available
+* ai: `OpenAIClient` has a `store` param to ask for replay failed questions using cached tokens for non-OpenAI URLs
 * ai: `DataExtractor` skips `id`, `createdAt` and `updatedAt` fields that have default values, for all AI clients
 * ai: Introduced `CloudFlareClient` for Clairic model, which can extract structured data from documents and images
 * ai: Support for Mistral's fractional timestamps & hide Gemini API key from logs

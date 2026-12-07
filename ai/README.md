@@ -76,6 +76,10 @@ The `extract` method:
 2. Parses the AI response into the target data class
 3. Retries up to 3 times on failure (except 429 Too Many Requests)
 
+When retrying, it continues from the previous response if the client stores responses on the server (e.g. OpenAI by default), so large files are not sent again. For OpenAI with `store = false`, `OpenAIClient` cannot use `previous_response_id`, so it replays the previous input (including files) and the whole output in the next request. This keeps the full context and lets the provider reuse the cached prompt prefix.
+
+Hetzner Inference API never stores responses and enables prompt caching automatically, so `OpenAIClient` detects it by the base URL and defaults to `store = false`. You can override this with the `store` constructor parameter or `OPENAI_STORE_RESPONSES`. Hetzner's reasoning items are replayed from `content`. OpenAI reasoning models return reasoning in `summary`/`encryptedContent` only when requested; add `include = listOf("reasoning.encrypted_content")` to the client or request params to make that reasoning replayable too.
+
 `PDFExtractor` is deprecated: it no longer extracts text locally with PDFBox (which is not a dependency anymore), but simply forwards the whole file to `DataExtractor`, so use `DataExtractor` directly.
 
 ## MCP Server

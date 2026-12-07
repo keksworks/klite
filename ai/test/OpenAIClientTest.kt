@@ -1,7 +1,10 @@
 package klite.ai
 
+import ch.tutteli.atrium.api.fluent.en_GB.notToContain
+import ch.tutteli.atrium.api.fluent.en_GB.toContain
 import ch.tutteli.atrium.api.fluent.en_GB.toEqual
 import ch.tutteli.atrium.api.verbs.expect
+import com.sun.net.httpserver.HttpServer
 import klite.SnakeCase
 import klite.base64Encode
 import klite.json.JsonMapper
@@ -9,7 +12,9 @@ import klite.json.parse
 import klite.nodes.Node
 import org.junit.jupiter.api.Test
 import java.io.File
+import java.net.InetSocketAddress
 import java.net.URI
+import java.net.http.HttpClient
 import java.time.Instant
 
 class OpenAIClientTest {
@@ -89,4 +94,90 @@ class OpenAIClientTest {
   @Test fun `error message is absent for a body that is not an error json`() {
     expect(JsonMapper().errorMessageOrNull("Bad Gateway")).toEqual(null)
   }
+
+  @Test fun `response storing defaults to the provider`() {
+    expect(OpenAIClient(HttpClient.newHttpClient(), baseUrl = "https://api.openai.com/v1", apiKey = "key", model = "gpt").store)
+      .toEqual(true)
+    expect(OpenAIClient(HttpClient.newHttpClient(), baseUrl = "https://inference.hetzner.com/v1", apiKey = "key", model = "gpt").store)
+      .toEqual(false)
+  }
+
+  @Test fun `previous input and output are replayed when responses are not stored`() {
+    CapturingServer().use { server ->
+      val client = OpenAIClient(HttpClient.newHttpClient(), baseUrl = server.url, apiKey = "key", model = "gpt", store = false)
+      client.query("first")
+      client.query("second", prevResponseId = "r1")
+
+      val request = server.requests[1]
+      expect(request).notToContain("previous_response_id")
+      expect(request).toContain("\"store\":false")
+      expect(request).toContain("\"text\":\"first\"")
+      expect(request).toContain("\"text\":\"ok\"")
+      expect(request).toContain("\"text\":\"second\"")
+      expect(request).toContain("\"role\":\"assistant\"")
+      expect(request).toContain("\"type\":\"output_text\"")
+      expect(request.indexOf("\"first\"") < request.indexOf("\"ok\"")).toEqual(true)
+      expect(request.indexOf("\"ok\"") < request.indexOf("\"second\"")).toEqual(true)
+    }
+  }
+
+  @Test fun `previous files are replayed when responses are not stored`() {
+    CapturingServer().use { server ->
+      val client = OpenAIClient(HttpClient.newHttpClient(), baseUrl = server.url, apiKey = "key", model = "gpt", store = false)
+      client.query("first", URI("data:application/pdf;base64,AAAA"))
+      client.query("Try again", prevResponseId = "r1")
+
+      expect(server.requests[1]).toContain("\"file_data\":\"data:application/pdf;base64,AAAA\"")
+    }
+  }
+
+  @Test fun `whole previous output including reasoning is replayed when responses are not stored`() {
+    val output = """[
+      {"id":"rs1","type":"reasoning","content":[{"type":"reasoning_text","text":"thinking"}]},
+      {"id":"rs2","type":"reasoning","summary":[{"type":"summary_text","text":"summary"}],"encrypted_content":"secret"},
+      {"id":"o1","type":"message","role":"assistant","content":[{"type":"output_text","text":"ok"}]}
+    ]"""
+    CapturingServer(output).use { server ->
+      val client = OpenAIClient(HttpClient.newHttpClient(), baseUrl = server.url, apiKey = "key", model = "gpt", store = false)
+      client.query("first")
+      client.query("second", prevResponseId = "r1")
+
+      val request = server.requests[1]
+      expect(request).toContain("\"text\":\"thinking\"")
+      expect(request).toContain("\"text\":\"summary\"")
+      expect(request).toContain("\"encrypted_content\":\"secret\"")
+      expect(request).toContain("\"text\":\"ok\"")
+    }
+  }
+
+  @Test fun `previous response id is sent when responses are stored`() {
+    CapturingServer().use { server ->
+      val client = OpenAIClient(HttpClient.newHttpClient(), baseUrl = server.url, apiKey = "key", model = "gpt", store = true)
+      client.query("first")
+      client.query("second", prevResponseId = "r1")
+
+      expect(server.requests[1]).toContain("\"previous_response_id\":\"r1\"")
+      expect(server.requests[1]).toContain("\"store\":true")
+    }
+  }
+}
+
+private class CapturingServer(private val output: String = """[
+  {"id":"o1","type":"message","content":[{"type":"output_text","text":"ok"}]}
+]"""): AutoCloseable {
+  val requests = mutableListOf<String>()
+  private val http = HttpServer.create(InetSocketAddress(0), 0)
+  val url get() = "http://localhost:${http.address.port}"
+
+  init {
+    http.createContext("/") { exchange ->
+      requests += exchange.requestBody.readBytes().decodeToString()
+      val body = """{"id":"r${requests.size}","created_at":0,"status":"completed","model":"gpt","output":$output}""".toByteArray()
+      exchange.sendResponseHeaders(200, body.size.toLong())
+      exchange.responseBody.use { it.write(body) }
+    }
+    http.start()
+  }
+
+  override fun close() = http.stop(0)
 }
