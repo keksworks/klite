@@ -34,8 +34,8 @@ open class SmtpEmailSender(
                     cc: List<Email>, bcc: List<Email>, from: Named?, headers: Map<String, String>) {
     send(to, subject, from ?: defaultFrom) {
       headers.forEach { setHeader(it.key, it.value) }
-      cc.forEach { setRecipient(CC, InternetAddress(it.value)) }
-      bcc.forEach { setRecipient(BCC, InternetAddress(it.value)) }
+      cc.forEach { addRecipient(CC, InternetAddress(it.value)) }
+      bcc.forEach { addRecipient(BCC, InternetAddress(it.value)) }
       if (attachments.isEmpty())
         setBody(body, bodyMimeType)
       else
@@ -58,8 +58,8 @@ open class SmtpEmailSender(
   protected open fun send(to: Email, subject: String, from: Named, block: MimeMessage.() -> Unit) = MimeMessage(session).apply {
     try {
       setFrom(from.toAddress())
-      if (bccTo != null) setRecipient(BCC, bccTo)
-      setRecipient(TO, InternetAddress(to.value))
+      if (bccTo != null) addRecipient(BCC, bccTo)
+      addRecipient(TO, InternetAddress(to.value))
       setSubject(subject, MimeTypes.textCharset.name())
       block()
       Transport.send(this)

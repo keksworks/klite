@@ -1,3 +1,6 @@
+# Unreleased
+* email: fix that `SmtpEmailSender` can send to multiple CC and BCC recipients
+
 # 2.1.5
 * server: routes log and metrics report the original path definitions (e.g. `/users/:id`) instead of derived regex/OpenAPI paths
 * server: detect FB-embedded browsers and report them as `FBAN/FBIOS` in `Browser`
