@@ -16,8 +16,8 @@ class JsonRenderer(private val out: Writer, private val opts: JsonMapper): AutoC
   fun render(o: Any?) = try { writeValue(o) } finally { flush() }
 
   @Suppress("NAME_SHADOWING")
-  private fun writeValue(o: Any?, prop: KProperty1<*, *>? = null) {
-    when (val o = opts.values.to(o)) {
+  private fun writeValue(o: Any?, key: String? = null, prop: KProperty1<*, *>? = null) {
+    when (val o = opts.values.to(o, key)) {
       is CharSequence -> writeString(o.toString())
       is Iterable<*> -> writeArray(o.iterator())
       is Sequence<*> -> writeArray(o.iterator())
@@ -26,7 +26,7 @@ class JsonRenderer(private val out: Writer, private val opts: JsonMapper): AutoC
       is Map<*, *> -> writeObjectEntries(o.asSequence())
       null, is Number, is Boolean -> write(o.toString())
       else ->
-        if (o::class.isValue && o::class.hasAnnotation<JvmInline>() && !inlineAsString(o)) writeValue(o.unboxInline())
+        if (o::class.isValue && o::class.hasAnnotation<JvmInline>() && !inlineAsString(o)) writeValue(o.unboxInline(), key, prop)
         else if (Converter.supports(o::class)) writeString(o.toString())
         else writeObject(o, prop)
     }
@@ -78,10 +78,11 @@ class JsonRenderer(private val out: Writer, private val opts: JsonMapper): AutoC
   }
 
   private fun writeEntry(it: Map.Entry<Any?, Any?>) {
-    val key = (it.key as? KProperty1<Any, *>)?.jsonName ?: it.key.toString()
+    val prop = it.key as? KProperty1<Any, *>
+    val key = prop?.jsonName ?: it.key.toString()
     writeString(opts.keys.to(key))
     write(':')
-    writeValue(it.value, it.key as? KProperty1<Any, *>)
+    writeValue(it.value, key, prop)
   }
 
   private fun write(c: Char) {

@@ -98,6 +98,15 @@ class JsonRendererTest {
     expect(mapper.render(mapOf("date" to LocalDate.of(2022, 10, 21), "custom" to Nested()))).toEqual("""{"date":2022,"custom":123}""")
   }
 
+  @Test fun `value converter can use the key`() {
+    val mapper = JsonMapper(values = object: ValueConverter<Any?>() {
+      override fun to(o: Any?, key: String?) = if (key == "x") "converted" else o
+    })
+    expect(mapper.render(Nested(1.toBigDecimal()))).toEqual("""{"x":"converted","y":123}""")
+    expect(mapper.render(mapOf("x" to 1, "otherX" to 2))).toEqual("""{"x":"converted","otherX":2}""")
+    expect(mapper.render(listOf(Nested(), Nested()))).toEqual("""[{"x":"converted","y":123},{"x":"converted","y":123}]""")
+  }
+
   @Test fun `fast writer`() {
     val out = ByteArrayOutputStream()
     mapper.render(mapOf("x" to "ascii", "y" to "☕", "z" to "🎁"), out)

@@ -17,7 +17,7 @@ class McpRoutesTest {
 
   val exchange = mockk<HttpExchange>(relaxed = true)
 
-  class TestMcpRoutes(info: ServerInfo = ServerInfo()): McpRoutes(info) {
+  open class TestMcpRoutes(info: ServerInfo = ServerInfo()): McpRoutes(info) {
     var authenticatedUser: String? = "test-user"
     override val tools = listOf(
       this::greet to "Greet someone",
@@ -135,5 +135,13 @@ class McpRoutesTest {
       "items" to listOf(mapOf("name" to "x", "status" to "DONE", "tags" to listOf("t")))))
     val result = routes.handleToolCall("ctx", params)
     expect(result.content[0].text).toEqual("""[{"name":"x","status":"DONE","tags":["t"]}]""")
+  }
+
+  @Test fun `renderResult can be overridden`() {
+    val custom = object: TestMcpRoutes() {
+      override fun renderResult(result: Any?) = "custom $result"
+    }
+    val params = mapOf("name" to "add", "arguments" to mapOf("a" to 3, "b" to 4))
+    expect(custom.handleToolCall("ctx", params).content[0].text).toEqual("custom 7")
   }
 }

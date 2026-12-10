@@ -5,6 +5,8 @@ import kotlin.reflect.KType
 typealias KeyConverter = ValueConverter<String>
 open class ValueConverter<T> {
   open fun to(o: T) = o
+  /** @param key the JSON key of the value, e.g. a property name or a map key */
+  open fun to(o: T, key: String?) = to(o)
   open fun from(o: T) = o
   open fun from(o: T, type: KType?) = from(o)
 }
