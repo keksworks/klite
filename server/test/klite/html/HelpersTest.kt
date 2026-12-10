@@ -25,4 +25,9 @@ class HelpersTest {
   @Test fun escapeHtml() {
     expect("<b>&\"'</b>".escapeHtml()).toEqual("&lt;b&gt;&amp;&quot;&#39;&lt;/b&gt;")
   }
+
+  @Test fun lineBreaksToBr() {
+    expect("one\ntwo".lnToBr()).toEqual("one<br>two")
+    expect("one\r\ntwo".lnToBr()).toEqual("one<br>two")
+  }
 }

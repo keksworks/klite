@@ -2,6 +2,7 @@ package klite.email
 
 import klite.MimeTypes
 import klite.html.escapeHtml
+import klite.html.lnToBr
 import klite.html.unaryPlus
 import klite.i18n.Lang.translate
 import klite.i18n.Lang.translateOrNull
@@ -69,7 +70,7 @@ ${contentHtml()}
           <div><img height="32" alt="${+title}" src="$it"></div>
         """} ?: ""}
         <h1 style="margin: 1em 0; font-size: 1.625em; line-height: 1.25; font-weight: bold">${+subject}</h1>
-        <div style="margin-bottom: 1em; white-space: pre-line">${bodyHtml ?: +body}</div>
+        <div style="margin-bottom: 1em">${(bodyHtml ?: +body).lnToBr()}</div>
         ${actionUrl?.let {"""
           <a href="$it" style="background: $primaryCssColor; font-weight: bold; text-decoration: none; text-align: center; padding: 1em 2em; color: white; border-radius: 4px; margin-bottom: 1em; display: block">
             ${+(actionLabel ?: title)}

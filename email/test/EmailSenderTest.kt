@@ -1,7 +1,7 @@
 package klite.email
 
-import ch.tutteli.atrium.api.fluent.en_GB.toBeAnInstanceOf
 import ch.tutteli.atrium.api.fluent.en_GB.notToContain
+import ch.tutteli.atrium.api.fluent.en_GB.toBeAnInstanceOf
 import ch.tutteli.atrium.api.fluent.en_GB.toContain
 import ch.tutteli.atrium.api.fluent.en_GB.toEqual
 import ch.tutteli.atrium.api.verbs.expect
@@ -40,6 +40,19 @@ class EmailSenderTest {
       override val htmlSubstitutions get() = mapOf("name" to "<i>Bob</i>")
     }
     expect(content.bodyHtml).toEqual("<p>Hello, <b><i>Bob</i></b>!</p>")
+  }
+
+  @Test fun `newlines in email body are rendered as br tags`() {
+    val plain = object: EmailContent("en", "hello") {
+      override val body get() = "one\ntwo"
+    }
+    expect(plain.fullHtml()).toContain("one<br>two")
+
+    val html = object: EmailContent("en", "hello") {
+      override val bodyHtml get() = "three\nfour"
+    }
+    expect(html.fullHtml()).toContain("three<br>four")
+    expect(html.fullHtml()).notToContain("white-space: pre-line")
   }
 
   @Test fun `arbitrary headers are passed to the message`() {
