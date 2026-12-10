@@ -1,5 +1,6 @@
 # Unreleased
 * email: fix that `SmtpEmailSender` can send to multiple CC and BCC recipients
+* ai: McpRoutes.renderResult() can now be overridden to customize how the result is rendered into JSON
 
 # 2.1.5
 * server: routes log and metrics report the original path definitions (e.g. `/users/:id`) instead of derived regex/OpenAPI paths

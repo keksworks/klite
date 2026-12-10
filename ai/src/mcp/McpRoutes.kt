@@ -13,8 +13,8 @@ import kotlin.reflect.full.valueParameters
 
 abstract class McpRoutes(
   protected val info: ServerInfo = ServerInfo(),
+  protected val jsonMapper: JsonMapper = JsonMapper(),
 ) {
-  protected val jsonMapper = JsonMapper()
   protected val log = logger()
 
   abstract val tools: List<Pair<KFunction<*>, String>>
@@ -56,9 +56,11 @@ abstract class McpRoutes(
       funcParams[param] = convertValue(value, param.type)
     }
     val result = func.callBy(funcParams)
-    val json = jsonMapper.render(result)
+    val json = renderResult(result)
     return ToolCallResult(listOf(ToolContent(text = json)))
   }
+
+  open fun renderResult(result: Any?): String = jsonMapper.render(result)
 
   open fun convertValue(value: Any, targetType: KType): Any? = targetType.convertFrom(value)
 }
