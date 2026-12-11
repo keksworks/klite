@@ -1,5 +1,6 @@
 # Unreleased
 * json: custom value converters receive the JSON key of the value, so they can render specific properties differently
+* json: add more format options for json schema, including correction that `time` and `date-time` should contain timezone offset
 * email: fix that `SmtpEmailSender` can send to multiple CC and BCC recipients
 * email: convert newlines to <br> tags in html emails as desktop Outlook and maybe other clients don't support `white-space: pre-line` css
 * ai: McpRoutes.renderResult() can now be overridden to customize how the result is rendered into JSON

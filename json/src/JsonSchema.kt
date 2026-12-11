@@ -1,12 +1,10 @@
 package klite.json
 
-import klite.Converter
-import klite.mapOfNotNull
-import klite.publicProperties
-import java.net.URI
-import java.net.URL
+import klite.*
+import java.net.*
 import java.time.*
 import java.util.*
+import java.util.regex.Pattern
 import kotlin.reflect.KClass
 import kotlin.reflect.KType
 import kotlin.reflect.full.isSubclassOf
@@ -31,11 +29,18 @@ fun KType.toJsonSchema(response: Boolean = false, skipFields: Set<String> = empt
       "additionalProperties" to arguments.getOrNull(1)?.type?.toJsonSchema(response, skipFields))
     cls.isSubclassOf(CharSequence::class) || Converter.supports(cls) && cls != Any::class -> mapOfNotNull("type" to "string", "format" to when (cls) {
       LocalDate::class, Date::class -> "date"
-      LocalTime::class -> "time"
-      Instant::class, LocalDateTime::class -> "date-time"
+      OffsetTime::class -> "time"
+      LocalTime::class -> "time-local"
+      Instant::class, OffsetDateTime::class -> "date-time"
+      LocalDateTime::class -> "date-time-local"
       Period::class, Duration::class -> "duration"
       URI::class, URL::class -> "uri"
       UUID::class -> "uuid"
+      Email::class -> "email"
+      Phone::class -> "phone"
+      InetAddress::class, Inet4Address::class -> "ipv4"
+      Inet6Address::class -> "ipv6"
+      Regex::class, Pattern::class -> "regex"
       else -> null
     })
     else -> {
