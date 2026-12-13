@@ -1,4 +1,4 @@
-# Unreleased
+# 2.1.6
 * json: custom value converters receive the JSON key of the value, so they can render specific properties differently
 * json: add more format options for json schema, including correction that `time` and `date-time` should contain timezone offset
 * email: fix that `SmtpEmailSender` can send to multiple CC and BCC recipients
