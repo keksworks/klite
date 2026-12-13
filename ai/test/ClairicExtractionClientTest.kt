@@ -13,7 +13,7 @@ import java.time.Instant
 import java.time.LocalDate
 import kotlin.reflect.typeOf
 
-class CloudFlareClientTest {
+class ClairicExtractionClientTest {
   @Test fun `json schema is converted to clairic fields`() {
     expect(typeOf<Invoice>().toJsonSchema()!!.toClairicFields()).toEqual(mapOf(
       "number" to mapOf("type" to "text", "nullable" to false),
@@ -35,30 +35,30 @@ class CloudFlareClientTest {
   }
 
   @Test fun `answers are converted to json text without nulls`() {
-    val response = CloudFlareClient.Response("clairic-27b", mapOf(
-      "number" to CloudFlareClient.Answer(value = "INV-1"),
-      "amount" to CloudFlareClient.Answer(value = 10.5),
-      "missing" to CloudFlareClient.Answer()
-    ), usage = CloudFlareClient.Usage(655, 0))
+    val response = ClairicExtractionClient.Response("clairic-27b", mapOf(
+      "number" to ClairicExtractionClient.Answer(value = "INV-1"),
+      "amount" to ClairicExtractionClient.Answer(value = 10.5),
+      "missing" to ClairicExtractionClient.Answer()
+    ), usage = ClairicExtractionClient.Usage(655, 0))
 
     expect(response.toGenericResponse()).toEqual(AIClient.Response(null, "success", "clairic-27b",
       """{"number":"INV-1","amount":10.5}""", AIClient.TokenUsage("clairic-27b", 655, 0)))
   }
 
   @Test fun `row list properties are split and filled`() {
-    val response = CloudFlareClient.Response("clairic-27b", mapOf(
-      "items" to CloudFlareClient.Answer(value = listOf(
+    val response = ClairicExtractionClient.Response("clairic-27b", mapOf(
+      "items" to ClairicExtractionClient.Answer(value = listOf(
         mapOf("name" to "A", "qty" to 1, "price" to 2, "serials" to "S1, S2"),
         mapOf("name" to "B", "qty" to 1, "price" to 2)
       ))
-    ), usage = CloudFlareClient.Usage(1, 0))
+    ), usage = ClairicExtractionClient.Usage(1, 0))
 
     expect(response.toGenericResponse(typeOf<Invoice>().toJsonSchema()).text).toEqual(
       """{"items":[{"name":"A","qty":1,"price":2,"serials":["S1","S2"]},{"name":"B","qty":1,"price":2,"serials":[]}]}""")
   }
 
   @Test fun `truncated response is reported as such`() {
-    val response = CloudFlareClient.Response("clairic-27b", emptyMap(), truncated = true, usage = CloudFlareClient.Usage(1, 0))
+    val response = ClairicExtractionClient.Response("clairic-27b", emptyMap(), truncated = true, usage = ClairicExtractionClient.Usage(1, 0))
 
     expect(response.toGenericResponse().status).toEqual("truncated")
   }
@@ -69,12 +69,12 @@ class CloudFlareClientTest {
   }
 
   @Test fun `workers ai response is parsed`() {
-    val envelope = JsonMapper().parse<CloudFlareClient.Envelope>("""{"result":{"model":"clairic-27b",
+    val envelope = JsonMapper().parse<ClairicExtractionClient.Envelope>("""{"result":{"model":"clairic-27b",
       "answers":{"number":{"type":"text","value":"INV-1","p_null":0.0}},"truncated":false,
       "usage":{"state_tokens":61,"input_tokens":10,"output_tokens":0,"passes":1}},"success":true}""")
 
     expect(envelope.result.answers["number"]?.value).toEqual("INV-1")
-    expect(envelope.result.usage).toEqual(CloudFlareClient.Usage(10, 0))
+    expect(envelope.result.usage).toEqual(ClairicExtractionClient.Usage(10, 0))
   }
 
   @Test fun `extraction uses typed client when it supports it`() {

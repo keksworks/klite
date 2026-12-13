@@ -40,7 +40,7 @@ object TokenMetrics {
 
 operator fun TokenUsage?.plus(other: TokenUsage?): TokenUsage? = if (this == null) other else other?.let { this + it } ?: this
 
-/** AI clients that support typed extraction models (e.g. [CloudFlareClient] with Clairic) instead of text generation */
+/** AI clients that support typed extraction models (e.g. [ClairicExtractionClient]) instead of text generation */
 interface TypedExtractionClient {
   /**
    * Extracts values of the given JSON [schema] from the input state and returns them as a JSON object in [AIClient.Response.text].

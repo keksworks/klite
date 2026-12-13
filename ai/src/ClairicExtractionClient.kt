@@ -10,15 +10,12 @@ import klite.nodes.Node
 import java.net.URI
 import java.net.http.HttpClient
 
-// https://developers.cloudflare.com/workers-ai/models/clairic/
 /**
- * Client for Cloudflare Workers AI extraction models (Clairic).
- *
- * Clairic does not generate text: it reads a state (text plus up to four images or PDFs)
- * and returns one typed value per requested field, so it is meant to be used for data extraction,
- * e.g. via [DataExtractor], rather than as a chat client.
+ * Client for Cloudflare Workers AI extraction models (Clairic)
+ * https://developers.cloudflare.com/workers-ai/models/clairic/
+ * Use via [DataExtractor]
  */
-open class CloudFlareClient(
+open class ClairicExtractionClient(
   httpClient: HttpClient,
   accountId: String = Config["CLOUDFLARE_ACCOUNT_ID"],
   apiKey: String = Config["CLOUDFLARE_API_TOKEN"],
@@ -127,7 +124,7 @@ private fun Map<*, *>.toClairicObjectProperties(): Node? {
 }
 
 /** Restores list properties of object rows, filling absent ones with empty lists */
-internal fun Map<String, Any?>.normalizeLists(schema: Map<String, Any?>?): Map<String, Any?> {
+internal fun Map<String, Any?>.normalizeLists(schema: Node?): Node {
   val properties = schema?.get("properties") as? Map<*, *> ?: return this
   return mapValues { (name, value) ->
     val items = (properties[name] as? Map<*, *>)?.takeIf { it["type"] == "array" }?.get("items") as? Map<*, *>
@@ -136,8 +133,8 @@ internal fun Map<String, Any?>.normalizeLists(schema: Map<String, Any?>?): Map<S
   }
 }
 
-private fun Map<*, *>.normalizeRow(schema: Map<*, *>): Map<String, Any?> {
-  val properties = schema["properties"] as? Map<*, *> ?: return this as Map<String, Any?>
+private fun Map<*, *>.normalizeRow(schema: Map<*, *>): Node {
+  val properties = schema["properties"] as? Map<*, *> ?: return this as Node
   val row = entries.associate { (name, value) ->
     name.toString() to if ((properties[name] as? Map<*, *>)?.get("type") == "array") value.toListOrEmpty() else value
   }.toMutableMap()
@@ -147,7 +144,7 @@ private fun Map<*, *>.normalizeRow(schema: Map<*, *>): Map<String, Any?> {
   return row
 }
 
-private fun Any?.toListOrEmpty(): Any? = when (this) {
+private fun Any?.toListOrEmpty(): Any = when (this) {
   is String -> split(',', ';', '\n').map { it.trim() }.filter { it.isNotEmpty() }
   is Collection<*> -> this
   else -> emptyList()
