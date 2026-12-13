@@ -115,9 +115,20 @@ class OpenAIClientTest {
       expect(request).toContain("\"text\":\"ok\"")
       expect(request).toContain("\"text\":\"second\"")
       expect(request).toContain("\"role\":\"assistant\"")
-      expect(request).toContain("\"type\":\"output_text\"")
       expect(request.indexOf("\"first\"") < request.indexOf("\"ok\"")).toEqual(true)
       expect(request.indexOf("\"ok\"") < request.indexOf("\"second\"")).toEqual(true)
+    }
+  }
+
+  @Test fun `replayed output text is converted into an accepted input type`() {
+    CapturingServer().use { server ->
+      val client = OpenAIClient(HttpClient.newHttpClient(), baseUrl = server.url, apiKey = "key", model = "gpt", store = false)
+      client.query("first")
+      client.query("second", prevResponseId = "r1")
+
+      val request = server.requests[1]
+      expect(request).toContain("\"text\":\"ok\",\"type\":\"input_text\"")
+      expect(request).notToContain("output_text")
     }
   }
 

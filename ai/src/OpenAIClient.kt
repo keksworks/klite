@@ -58,12 +58,14 @@ open class OpenAIClient(
   /** Replay the whole previous output: messages become assistant input, other items (e.g. reasoning) are sent back as-is */
   private fun Response.toHistoryItems(): List<Any?> = output.mapNotNull {
     when {
-      it.type == "message" -> Input(it.content.orEmpty(), it.role ?: "assistant")
+      it.type == "message" -> Input(it.content.orEmpty().map { it.toInputContent() }, it.role ?: "assistant")
       // reasoning items without any replayable payload (e.g. no encrypted content requested) are useless
       it.type == "reasoning" && it.content.isNullOrEmpty() && it.summary.isNullOrEmpty() && it.encryptedContent == null -> null
       else -> it
     }
   }
+
+  private fun Content.toInputContent() = if (type == "output_text") copy(type = "input_text") else this
 
   open fun query(input: Any /* String | List<Input | Output> */, params: Node = emptyMap(), prevResponseId: String? = null): Response {
     val history = prevResponseId?.takeIf { !store }?.let { conversations[it] }

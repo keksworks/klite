@@ -4,6 +4,7 @@
 * email: fix that `SmtpEmailSender` can send to multiple CC and BCC recipients
 * email: convert newlines to <br> tags in html emails as desktop Outlook and maybe other clients don't support `white-space: pre-line` css
 * ai: McpRoutes.renderResult() can now be overridden to customize how the result is rendered into JSON
+* ai: improve input token caching on retry for non-storing inference providers (e.g. Hetzner)
 
 # 2.1.5
 * server: routes log and metrics report the original path definitions (e.g. `/users/:id`) instead of derived regex/OpenAPI paths
