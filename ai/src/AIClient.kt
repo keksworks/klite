@@ -42,9 +42,7 @@ operator fun TokenUsage?.plus(other: TokenUsage?): TokenUsage? = if (this == nul
 
 /** AI clients that support typed extraction models (e.g. [ClairicExtractionClient]) instead of text generation */
 interface TypedExtractionClient {
-  /**
-   * Extracts values of the given JSON [schema] from the input state and returns them as a JSON object in [AIClient.Response.text].
-   */
+  /** Extracts values of the given JSON [schema] from the input state and returns them as a JSON object in [AIClient.Response.text]*/
   fun extractTyped(state: String, schema: Map<String, Any?>, vararg fileUrl: URI, params: Node = emptyMap()): AIClient.Response
 }
 
