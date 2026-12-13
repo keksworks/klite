@@ -51,6 +51,15 @@ Register the client you want to use:
 register<AIClient>(OpenAIClient::class) // or GeminiClient::class
 ```
 
+### Displaying answers
+
+Model answers are usually written in markdown. To show them as html, use `String.mdToHtml()` from [klite.html](../server/src/klite/html/Markdown.kt) (the `ai` module already depends on `server`). It escapes the text and renders only basic syntax: headings, bold/italic, line breaks and links that open in a new tab:
+
+```kotlin
+val answer = client.query("What should I watch for?")
+send(OK, answer.mdToHtml(), MimeTypes.html)
+```
+
 ### DataExtractor
 
 Extracts structured data from text, images or documents (e.g. PDFs) using an AI client:

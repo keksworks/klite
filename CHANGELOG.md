@@ -6,6 +6,7 @@
 * ai: McpRoutes.renderResult() can now be overridden to customize how the result is rendered into JSON
 * ai: improve input token caching on retry for non-storing inference providers (e.g. Hetzner)
 * ai: experimental `CloudFlareClient` renamed to `ClairicExtractionClient`, as it is specific to the Clairic model
+* server: `.mdToHtml()` introduced to do basic LLM output formatting
 
 # 2.1.5
 * server: routes log and metrics report the original path definitions (e.g. `/users/:id`) instead of derived regex/OpenAPI paths

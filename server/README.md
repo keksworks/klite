@@ -126,6 +126,11 @@ get("/hello") {
 }
 ```
 
+For text that is written in Markdown, e.g. LLM output or user-provided content, use `String.mdToHtml()` from [Markdown.kt](src/klite/html/Markdown.kt). It escapes the text and renders only basic syntax: headings, bold/italic, line breaks and links that open in a new tab:
+```kotlin
+"""<p>${answer.mdToHtml()}</p>"""
+```
+
 The latter will be even better once [string template processors](https://youtrack.jetbrains.com/issue/KT-64632/Support-Java-21-StringTemplate.Processor) become available in Kotlin.
 
 ## Running behind a https proxy / load balancer
