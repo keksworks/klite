@@ -1,6 +1,5 @@
 package klite.email
 
-import klite.MimeTypes
 import klite.html.escapeHtml
 import klite.html.lnToBr
 import klite.html.unaryPlus
@@ -34,7 +33,6 @@ open class EmailContent(val lang: String, val labelKey: String, val substitution
   open fun fullHtml() = """
 <html lang="$lang">
 <head>
-  <meta charset="${MimeTypes.textCharset}">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="x-apple-disable-message-reformatting">
   <style>
@@ -72,9 +70,15 @@ ${contentHtml()}
         <h1 style="margin: 1em 0; font-size: 1.625em; line-height: 1.25; font-weight: bold">${+subject}</h1>
         <div style="margin-bottom: 1em">${(bodyHtml ?: +body).lnToBr()}</div>
         ${actionUrl?.let {"""
-          <a href="$it" style="background: $primaryCssColor; font-weight: bold; text-decoration: none; text-align: center; padding: 1em 2em; color: white; border-radius: 4px; margin-bottom: 1em; display: block">
-            ${+(actionLabel ?: title)}
-          </a>
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="width: 100%; margin-bottom: 1em">
+            <tr>
+              <td align="center" bgcolor="$primaryCssColor" height="48" style="height: 48px; background: $primaryCssColor; border-radius: 4px; mso-padding-alt: 0 32px">
+                <a href="$it" style="display: block; padding: 1em 2em; font-weight: bold; text-decoration: none; text-align: center; color: #ffffff">
+                  ${+(actionLabel ?: title)}
+                </a>
+              </td>
+            </tr>
+          </table>
         """} ?: ""}
         <p style="margin: 0; font-size: 0.8em; color: rgb(107, 114, 128); text-align: center">
           ${+title}

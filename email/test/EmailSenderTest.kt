@@ -11,6 +11,7 @@ import klite.Config
 import klite.Email
 import klite.MimeTypes
 import org.junit.jupiter.api.Test
+import java.net.URI
 
 val email = Email("some@email.com")
 
@@ -27,6 +28,11 @@ class EmailSenderTest {
     val content = EmailContent("en", "hello", mapOf("name" to "World"))
     sender.send(email, content)
     verify { sender.send(email, content.subject, content.fullHtml(), MimeTypes.html) }
+  }
+
+  @Test fun `action link is rendered as a table-based button`() {
+    val html = EmailContent("en", "hello", actionUrl = URI("https://example.com")).fullHtml()
+    expect(html).toContain("<td align=\"center\" bgcolor=", "<a href=\"https://example.com\"")
   }
 
   @Test fun `substitutions are escaped in bodyHtml`() {
