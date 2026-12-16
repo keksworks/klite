@@ -42,11 +42,23 @@ class JdbcExtensionsTest {
   }
 
   @Test fun whereExpr() {
-    val where = whereConvert(values.map { it.key to it.value }) + sql("exists (subselect)") + or("a" to "b", "array" any 123, "something" like "x%", "num" gte 1)
-    expect(db.whereExpr(where)).toEqual(" where hello=? and nullable is null and array = any(?) and emptyArray='{}' and date=current_date and json=? and decimal=? and exists (subselect) and (a=? or ?=any(array) or something like ? or num >= ?)")
+    val where = whereConvert(values.filterKeys { it != "emptyArray" }.map { it.key to it.value }) + sql("exists (subselect)") + or("a" to "b", "array" any 123, "something" like "x%", "num" gte 1)
+    expect(db.whereExpr(where)).toEqual(" where hello=? and nullable is null and array = any(?) and date=current_date and json=? and decimal=? and exists (subselect) and (a=? or ?=any(array) or something like ? or num >= ?)")
     expect(db.whereValues(where).toList()).toEqual(listOf<Any?>("world", listOf(1, 2, 3), values["json"], 1000.d, "b", 123, "x%", 1))
-    expect(otherDb.whereExpr(where)).toEqual(" where hello=? and nullable is null and array in (?, ?, ?) and emptyArray='{}' and date=current_date and json=? and decimal=? and exists (subselect) and (a=? or ?=any(array) or something like ? or num >= ?)")
+    expect(otherDb.whereExpr(where)).toEqual(" where hello=? and nullable is null and array in (?, ?, ?) and date=current_date and json=? and decimal=? and exists (subselect) and (a=? or ?=any(array) or something like ? or num >= ?)")
     expect(otherDb.whereValues(where).toList()).toEqual(listOf<Any?>("world", 1, 2, 3, values["json"], 1000.d, "b", 123, "x%", 1))
+  }
+
+  @Test fun emptyCollectionInWhere() {
+    val where = whereConvert(listOf(
+      "tags" to emptyArray,
+      "notIn" to NotIn(emptyList<Long>()),
+      Entity::tags to emptyList<String>(),
+      Entity::flags to emptyArray<String>(),
+      Entity::assetId to emptyList<Long>()
+    ))
+    expect(db.whereExpr(where)).toEqual(" where tags='{}' and notIn <> all(?) and tags='{}' and flags='{}' and assetId = any(?)")
+    expect(db.whereValues(where).toList()).toEqual(listOf<Any?>(emptyList<Long>(), emptyList<Long>()))
   }
 
   @Test fun directCollectionWherePair() {
@@ -79,4 +91,6 @@ class JdbcExtensionsTest {
     conn.upsertBatch("limit", listOf(mapOf("id" to randomUUID(), "group" to "g", "hello" to "h")), setOf("group"), where)
     return sql.captured
   }
+
+  data class Entity(val assetId: Long, val tags: List<String>, val flags: Array<String>)
 }

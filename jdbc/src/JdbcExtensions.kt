@@ -11,6 +11,7 @@ import java.sql.*
 import java.sql.Statement.NO_GENERATED_KEYS
 import java.sql.Statement.RETURN_GENERATED_KEYS
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.reflect.KClass
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.findAnnotation
 
@@ -234,15 +235,20 @@ fun DB.delete(@Language("SQL", prefix = selectFrom) table: String, where: Where)
 
 private fun isEmptyCollection(v: Any?) = v is Collection<*> && v.isEmpty() || v is Array<*> && v.isEmpty()
 
-internal fun whereConvert(where: Where) = where.map { (k, v) -> k to whereValueConvert(v) }
-internal fun whereValueConvert(v: Any?) = if (isEmptyCollection(v)) emptyArray else when (v) {
-  null -> isNull
-  is Iterable<*> -> In(v)
-  is Array<*> -> In(*v)
-  is ClosedRange<*> -> Between(v)
-  is OpenEndRange<*> -> BetweenExcl(v)
-  else -> v
-}
+internal fun whereConvert(where: Where) = where.map { (k, v) -> k to whereValueConvert(k, v) }
+internal fun whereValueConvert(key: ColName, v: Any?) =
+  if (isEmptyCollection(v) && key.isCollectionType) emptyArray
+  else when (v) {
+    null -> isNull
+    is Iterable<*> -> In(v)
+    is Array<*> -> In(*v)
+    is ClosedRange<*> -> Between(v)
+    is OpenEndRange<*> -> BetweenExcl(v)
+    else -> v
+  }
+
+private val ColName.isCollectionType get() = this is KProperty1<*, *> &&
+  (returnType.classifier as? KClass<*>)?.java?.let { it.isArray || Iterable::class.java.isAssignableFrom(it) } == true
 
 internal fun DB.setExpr(values: ValueMap) = values.entries.joinToString(", ") { (k, v) -> valueExpr(k, v) }
 internal fun DB.whereExpr(where: Where) = if (where.isEmpty()) "" else " where " + where.join(" and ")

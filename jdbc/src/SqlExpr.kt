@@ -82,7 +82,7 @@ class NotIn(values: Iterable<*>): In(values) {
 }
 
 private fun seqExpr(where: Array<out Pair<ColName, Any?>?>, separator: String): SqlExpr {
-  val converted = where.filterNotNull().map { (k, v) -> k to whereValueConvert(v) }
+  val converted = where.filterNotNull().map { (k, v) -> k to whereValueConvert(k, v) }
   return object: SqlExpr("", converted.map { it.second }) {
     override fun expr(db: DB, key: String) = db.run { "(" + converted.join(separator) + ")" }
     override fun values(db: DB) = db.run { values.flatValues() }

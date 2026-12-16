@@ -1,6 +1,7 @@
 # Unreleased
 * email: drop charset declaration from `EmailContent` as some server can re-encode multipart and get confused
 * email: render action button as table with paddings, so it looks nicely in Outlook
+* jdbc: do not fail when querying with `::someField to emptyList()` - pass it to DB and expect it to return empty result
 
 # 2.1.6
 * json: custom value converters receive the JSON key of the value, so they can render specific properties differently
