@@ -27,6 +27,10 @@ Then you can send emails like this:
 emailSender.send(Email("recipient@hello.ee"), EmailContent("en", "welcome", mapOf("name" to "John"), URI("https://github.com/login")))
 ```
 
+Add `emails.footerHtml` label to render a common footer (e.g. legal info or links) at the bottom of all emails.
+`{lang}` is substituted there, e.g. `"footerHtml": "<a href=\"https://example.com/{lang}/terms\">Terms</a>"`.
+Override `footerHtml` property for anything more dynamic.
+
 You can redefine HTML email template by extending `EmailContent` class.
 
 ## Reading email over IMAP

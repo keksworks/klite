@@ -21,6 +21,7 @@ open class EmailContent(val lang: String, val labelKey: String, val substitution
   open val body get() = translateOrNull(lang, "emails.$labelKey.body", substitutions)
   open val bodyHtml get() = translateOrNull(lang, "emails.$labelKey.bodyHtml", htmlSubstitutions)
   open val actionLabel get() = translateOrNull(lang, "emails.$labelKey.action", substitutions)
+  open val footerHtml get() = translateOrNull(lang, "emails.footerHtml", mapOf("lang" to lang))
   open val from: Named? get() = null
 
   protected open val htmlSubstitutions get() = substitutions.mapValues { it.value.escapeHtml() }
@@ -83,6 +84,9 @@ ${contentHtml()}
         <p style="margin: 0; font-size: 0.8em; color: rgb(107, 114, 128); text-align: center">
           ${+title}
         </p>
+        ${footerHtml?.let {"""
+          <p style="margin: 1em 0 0; font-size: 0.8em; color: rgb(107, 114, 128); text-align: center">${it.lnToBr()}</p>
+        """} ?: ""}
       </td>
     </tr>
   </table>

@@ -61,6 +61,14 @@ class EmailSenderTest {
     expect(html.fullHtml()).notToContain("white-space: pre-line")
   }
 
+  @Test fun `footer is rendered below the content when provided`() {
+    expect(EmailContent("en", "hello").fullHtml()).notToContain("margin: 1em 0 0")
+    val content = object: EmailContent("en", "hello") {
+      override val footerHtml get() = "<a href=\"https://example.com/$lang/terms\">Terms</a>\nPrivacy"
+    }
+    expect(content.fullHtml()).toContain("<a href=\"https://example.com/en/terms\">Terms</a><br>Privacy")
+  }
+
   @Test fun `arbitrary headers are passed to the message`() {
     val sender = FakeEmailSender()
     sender.send(email, EmailContent("en", "hello", headers = mapOf("In-Reply-To" to "<1@example.com>")))

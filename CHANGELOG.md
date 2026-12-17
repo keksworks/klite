@@ -1,6 +1,7 @@
 # Unreleased
 * email: drop charset declaration from `EmailContent` as some server can re-encode multipart and get confused
 * email: render action button as table with paddings, so it looks nicely in Outlook
+* email: optional common footer for all emails from `emails.footerHtml` label (or overridden `EmailContent.footerHtml`)
 * jdbc: do not fail when querying with `::someField to emptyList()` - pass it to DB and expect it to return empty result
 
 # 2.1.6
