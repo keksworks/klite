@@ -41,7 +41,7 @@ dependencyResolutionManagement {
       library("jackson-kotlin", "com.fasterxml.jackson.module", "jackson-module-kotlin").versionRef(jackson)
 
       library("hikari", "com.zaxxer:HikariCP:7.1.0")
-      library("liquibase-core", "org.liquibase:liquibase-core:5.0.4")
+      library("liquibase-core", "org.liquibase:liquibase-core:5.0.5")
       library("postgresql", "org.postgresql:postgresql:42.7.15")
     }
   }
