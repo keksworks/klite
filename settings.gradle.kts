@@ -16,7 +16,7 @@ dependencyResolutionManagement {
 
   versionCatalogs {
     create("libs") {
-      version("kotlin", "2.4.20")
+      version("kotlin", "2.5.0")
 
       val coroutines = version("coroutines", "1.9.0")
       library("kotlinx-coroutines", "org.jetbrains.kotlinx", "kotlinx-coroutines-jdk8").versionRef(coroutines)
