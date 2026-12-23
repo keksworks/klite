@@ -1,9 +1,9 @@
 package klite
 
-import klite.StatusCode.Companion.BadRequest
-import klite.StatusCode.Companion.InternalServerError
-import klite.StatusCode.Companion.NotFound
-import klite.StatusCode.Companion.UnprocessableEntity
+import klite.StatusCode.BadRequest
+import klite.StatusCode.InternalServerError
+import klite.StatusCode.NotFound
+import klite.StatusCode.UnprocessableEntity
 import klite.http.HttpException
 import java.io.FileNotFoundException
 import java.net.URI

@@ -7,8 +7,8 @@ import io.mockk.mockk
 import io.mockk.verify
 import klite.Cookie.SameSite.Strict
 import klite.RequestMethod.POST
-import klite.StatusCode.Companion.Created
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.Created
+import klite.StatusCode.OK
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.net.URI

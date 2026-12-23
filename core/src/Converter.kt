@@ -31,7 +31,8 @@ object Converter {
     String::class to Any::toString,
     CharSequence::class to Any::toString,
     Comparable::class to Any::toString,
-    Locale::class to { Locale.forLanguageTag(it.replace('_', '-')) }
+    Locale::class to { Locale.forLanguageTag(it.replace('_', '-')) },
+    StatusCode::class to { StatusCode(it.toInt()) }
   ))
 
   operator fun <T: Any> set(type: KClass<T>, converter: FromStringConverter<T>) { converters[type] = converter }

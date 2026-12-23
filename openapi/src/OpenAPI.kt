@@ -6,7 +6,7 @@ import klite.MimeTypes
 import klite.RequestMethod.GET
 import klite.Route
 import klite.Router
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.OK
 import klite.html.escapeJs
 import klite.json.JsonBody
 import org.intellij.lang.annotations.Language

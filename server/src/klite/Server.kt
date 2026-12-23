@@ -2,9 +2,9 @@ package klite
 
 import com.sun.net.httpserver.HttpServer
 import klite.RequestMethod.GET
-import klite.StatusCode.Companion.NoContent
-import klite.StatusCode.Companion.NotFound
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.NoContent
+import klite.StatusCode.NotFound
+import klite.StatusCode.OK
 import kotlinx.coroutines.Runnable
 import java.lang.Runtime.getRuntime
 import java.lang.System.nanoTime

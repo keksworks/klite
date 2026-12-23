@@ -1,7 +1,7 @@
 package klite.json
 
 import klite.*
-import klite.StatusCode.Companion.BadRequest
+import klite.StatusCode.BadRequest
 import java.io.InputStream
 import java.io.OutputStream
 import kotlin.reflect.KType

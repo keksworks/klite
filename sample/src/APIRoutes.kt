@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import klite.HttpExchange
 import klite.MimeTypes
 import klite.StatusCode
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.OK
 import klite.annotations.*
 import klite.i18n.translate
 import kotlinx.coroutines.delay

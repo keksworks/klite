@@ -23,7 +23,7 @@ dependencies {
   implementation(klite("server"))
 }
 
-// needed for some Klite constants/functions, e.g. Decimal.ZERO
+// needed for some Klite constants/functions, e.g. StatusCode.OK or Decimal.ZERO
 kotlin {
   compilerOptions {
     freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")

@@ -17,7 +17,7 @@ import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
 import com.fasterxml.jackson.module.kotlin.jsonMapper
 import com.fasterxml.jackson.module.kotlin.kotlinModule
 import klite.*
-import klite.StatusCode.Companion.BadRequest
+import klite.StatusCode.BadRequest
 import java.io.InputStream
 import java.io.OutputStream
 import kotlin.reflect.KType

@@ -1,7 +1,9 @@
 package klite
 
+import java.lang.reflect.Modifier.isStatic
+
 @JvmInline value class StatusCode(val value: Int) {
-  companion object {
+  companion {
     val OK = StatusCode(200)
     val Created = StatusCode(201)
     val Accepted = StatusCode(202)
@@ -35,13 +37,9 @@ package klite
     val GatewayTimeout = StatusCode(504)
     val InsufficientStorage = StatusCode(507)
 
-    init {
-      Converter.use { StatusCode(it.toInt()) }
-    }
-
     private val reasons: Map<StatusCode, String> by lazy {
-      publicProperties.associate {
-        it.get(this) as StatusCode to it.name.replace("[A-Z]".toRegex(), " $0").trim()
+      StatusCode::class.java.declaredFields.filter { isStatic(it.modifiers) && it.type == Int::class.java }.associate {
+        StatusCode(it.getInt(null)) to it.name.replace("[A-Z]".toRegex(), " $0").trim()
       } + (OK to "OK")
     }
   }

@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.exc.ValueInstantiationException
 import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
 import klite.Converter
 import klite.ErrorResponse
-import klite.StatusCode.Companion.BadRequest
+import klite.StatusCode.BadRequest
 import klite.trimToNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail

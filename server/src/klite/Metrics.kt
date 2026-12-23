@@ -3,7 +3,7 @@ package klite
 import com.sun.management.OperatingSystemMXBean
 import com.sun.management.UnixOperatingSystemMXBean
 import klite.RequestMethod.GET
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.OK
 import java.io.File
 import java.io.OutputStream
 import java.lang.System.nanoTime

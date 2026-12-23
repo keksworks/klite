@@ -1,7 +1,7 @@
 package klite
 
 import klite.RequestMethod.*
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.OK
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 

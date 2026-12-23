@@ -5,7 +5,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import klite.RequestMethod.OPTIONS
 import klite.RequestMethod.POST
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.OK
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

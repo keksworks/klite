@@ -1,9 +1,9 @@
 package klite
 
 import klite.RequestMethod.GET
-import klite.StatusCode.Companion.OK
-import klite.StatusCode.Companion.PayloadTooLarge
-import klite.StatusCode.Companion.TooManyRequests
+import klite.StatusCode.OK
+import klite.StatusCode.PayloadTooLarge
+import klite.StatusCode.TooManyRequests
 import java.io.InputStream
 import java.time.Instant
 import java.time.ZoneOffset

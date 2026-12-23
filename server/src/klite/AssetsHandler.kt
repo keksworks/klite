@@ -2,7 +2,7 @@ package klite
 
 import klite.RequestMethod.GET
 import klite.RequestMethod.HEAD
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.OK
 import java.io.FileNotFoundException
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.READ

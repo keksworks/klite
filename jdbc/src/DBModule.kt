@@ -3,7 +3,7 @@ package klite.jdbc
 import klite.Config
 import klite.Extension
 import klite.Server
-import klite.StatusCode.Companion.Conflict
+import klite.StatusCode.Conflict
 import klite.register
 import javax.sql.DataSource
 

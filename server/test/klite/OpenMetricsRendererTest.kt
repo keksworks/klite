@@ -5,7 +5,7 @@ import ch.tutteli.atrium.api.verbs.expect
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.OK
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
 

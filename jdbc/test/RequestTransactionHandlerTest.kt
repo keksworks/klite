@@ -7,7 +7,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import klite.HttpExchange
-import klite.StatusCode.Companion.Found
+import klite.StatusCode.Found
 import klite.StatusCodeException
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test

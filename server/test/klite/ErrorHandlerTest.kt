@@ -5,10 +5,10 @@ import ch.tutteli.atrium.api.verbs.expect
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import klite.StatusCode.Companion.BadRequest
-import klite.StatusCode.Companion.Forbidden
-import klite.StatusCode.Companion.InternalServerError
-import klite.StatusCode.Companion.NotFound
+import klite.StatusCode.BadRequest
+import klite.StatusCode.Forbidden
+import klite.StatusCode.InternalServerError
+import klite.StatusCode.NotFound
 import org.junit.jupiter.api.Test
 import java.io.IOException
 

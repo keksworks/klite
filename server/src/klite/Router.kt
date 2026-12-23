@@ -167,7 +167,7 @@ class PathParams(private val groups: MatchGroupCollection?, private val namedGro
   override fun containsKey(key: String) = get(key) != null
   override fun containsValue(value: String?) = groups?.find { it != null && it.value == value } != null
 
-  companion object {
+  companion {
     val EMPTY = PathParams(null)
   }
 }

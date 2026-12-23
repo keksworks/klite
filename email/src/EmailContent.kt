@@ -11,7 +11,7 @@ import java.util.*
 
 open class EmailContent(val lang: String, val labelKey: String, val substitutions: Map<String, String> = emptyMap(),
                         val actionUrl: URI? = null, val headers: Map<String, String> = emptyMap()) {
-  companion object {
+  companion {
     var logoUrl: URI? = null
     var bgCssColor = "rgb(243, 244, 246)"
     var primaryCssColor = "rgb(17, 24, 39)"

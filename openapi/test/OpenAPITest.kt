@@ -24,11 +24,11 @@ import klite.RequestMethod.GET
 import klite.RequestMethod.POST
 import klite.Route
 import klite.Router
-import klite.StatusCode.Companion.BadRequest
-import klite.StatusCode.Companion.Found
-import klite.StatusCode.Companion.NoContent
-import klite.StatusCode.Companion.OK
-import klite.StatusCode.Companion.Unauthorized
+import klite.StatusCode.BadRequest
+import klite.StatusCode.Found
+import klite.StatusCode.NoContent
+import klite.StatusCode.OK
+import klite.StatusCode.Unauthorized
 import klite.annotations.*
 import org.junit.jupiter.api.Test
 import java.net.URI

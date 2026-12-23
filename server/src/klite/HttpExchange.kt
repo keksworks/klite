@@ -3,8 +3,8 @@ package klite
 import com.sun.net.httpserver.HttpsExchange
 import klite.RequestMethod.HEAD
 import klite.RequestMethod.OPTIONS
-import klite.StatusCode.Companion.Found
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.Found
+import klite.StatusCode.OK
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.URI

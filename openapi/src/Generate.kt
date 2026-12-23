@@ -13,8 +13,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.security.SecurityScheme
 import io.swagger.v3.oas.annotations.tags.Tag
 import klite.*
-import klite.StatusCode.Companion.NoContent
-import klite.StatusCode.Companion.OK
+import klite.StatusCode.NoContent
+import klite.StatusCode.OK
 import klite.annotations.*
 import klite.json.toJsonSchema
 import kotlin.reflect.KParameter.Kind.INSTANCE

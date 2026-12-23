@@ -38,7 +38,7 @@ open class ImapEmailReader(
   /** The authenticated store is kept open between calls, as providers such as Gmail throttle frequent logins */
   private var store: Store? = null
 
-  companion object {
+  companion {
     val unseen = FlagTerm(Flags(SEEN), false)
     val notDeleted = FlagTerm(Flags(DELETED), false)
   }

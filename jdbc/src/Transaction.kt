@@ -12,8 +12,8 @@ import kotlin.annotation.AnnotationTarget.FUNCTION
 @Target(FUNCTION, CLASS) annotation class NoTransaction
 
 class Transaction: AutoCloseable {
-  companion object {
-    private val log = logger()
+  companion {
+    private val log = logger<Transaction>()
     private val threadLocal = ThreadLocal<Transaction>()
     fun current(): Transaction? = threadLocal.get()
   }

@@ -1,7 +1,7 @@
 package klite.ai.mcp
 
 import klite.*
-import klite.StatusCode.Companion.MethodNotAllowed
+import klite.StatusCode.MethodNotAllowed
 import klite.annotations.GET
 import klite.annotations.POST
 import klite.json.JsonMapper

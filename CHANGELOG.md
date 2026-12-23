@@ -1,6 +1,6 @@
 # Upcoming 2.2.0
 * core: update to Kotlin 2.5.0, it is recommended to add `-Xcompanion-blocks-and-extensions` to `freeCompilerArgs` in your project, as some Klite classes now use `companion {}` blocks
-  * replace `import klite.Decimal.Companion.ZERO` with `import klite.Decimal.ZERO`
+  * replace `import klite.StatusCode.Companion.OK` with `import klite.StatusCode.OK`, `import klite.Decimal.Companion.ZERO` with `import klite.Decimal.ZERO`, etc
 * json: objects and TS types are now rendered in property declaration, due to the change in Kotlin 2.5.0 reflection
 * email: drop charset declaration from `EmailContent` as some server can re-encode multipart and get confused
 * email: render action button as table with paddings, so it looks nicely in Outlook

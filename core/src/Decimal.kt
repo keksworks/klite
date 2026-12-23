@@ -1,5 +1,6 @@
 package klite
 
+import klite.Decimal.CENTS
 import java.lang.Math.*
 import kotlin.math.absoluteValue
 import kotlin.math.roundToLong
@@ -43,8 +44,6 @@ class Decimal internal constructor(private val c: Long): Comparable<Decimal>, Nu
   operator fun inc() = plus(1.d)
   operator fun dec() = minus(1.d)
 
-  @Deprecated("Use absoluteValue instead", ReplaceWith("absoluteValue"))
-  fun abs() = absoluteValue
   val absoluteValue get() = if (c < 0) Decimal(-c) else this
   val sign get() = c.sign
 
