@@ -8,6 +8,7 @@ import ch.tutteli.atrium.api.verbs.expect
 import org.junit.jupiter.api.Test
 import java.text.NumberFormat
 import java.util.*
+import klite.Decimal.ZERO
 
 class DecimalTest {
   @Test fun `operators & string`() {
