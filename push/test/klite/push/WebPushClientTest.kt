@@ -78,8 +78,8 @@ class WebPushClientTest {
 
   private fun testSubscription(): SubscriptionKeys {
     val subPub = generateTestKeyPair().public as ECPublicKey
-    val x = subPub.w.affineX.toByteArray().let { if (it.size > 32) it.copyOfRange(1, 33) else it }
-    val y = subPub.w.affineY.toByteArray().let { if (it.size > 32) it.copyOfRange(1, 33) else it }
+    val x = subPub.w.affineX.toByteArray().padTo(32)
+    val y = subPub.w.affineY.toByteArray().padTo(32)
     val p256dh = Base64.getUrlEncoder().withoutPadding().encodeToString(byteArrayOf(0x04) + x + y)
     val auth = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(16) { it.toByte() })
     return SubscriptionKeys(p256dh, auth)

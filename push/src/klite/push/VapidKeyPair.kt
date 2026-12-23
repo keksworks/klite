@@ -41,7 +41,7 @@ data class VapidKeyPair(val publicKey: String, val privateKey: ECPrivateKey) {
   }
 }
 
-private fun ByteArray.padTo(n: Int) = when {
+internal fun ByteArray.padTo(n: Int) = when {
   size == n -> this
   size > n -> copyOfRange(size - n, size)
   else -> ByteArray(n - size) + this
