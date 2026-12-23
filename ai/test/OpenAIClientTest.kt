@@ -127,7 +127,7 @@ class OpenAIClientTest {
       client.query("second", prevResponseId = "r1")
 
       val request = server.requests[1]
-      expect(request).toContain("\"text\":\"ok\",\"type\":\"input_text\"")
+      expect(request).toContain("\"type\":\"input_text\",\"text\":\"ok\"")
       expect(request).notToContain("output_text")
     }
   }

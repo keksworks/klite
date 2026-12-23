@@ -5,7 +5,7 @@ val HttpExchange.browser: String? get() = detectBrowser(header("User-Agent"))
 fun detectBrowser(userAgent: String?) = userAgent?.run {
   fun String.detect(browser: String): String? {
     val p = indexOf(browser)
-    return if (p >= 0) substring(lastIndexOf(' ', p) + 1, indexOf(' ', startIndex = p + 1).takeIf { it > 0 } ?: length) else null
+    return ifOrNull(p >= 0) { substring(lastIndexOf(' ', p) + 1, indexOf(' ', startIndex = p + 1).takeIf { it > 0 } ?: length) }
   }
 
   val bot = split(' ', ';').find { it.contains("bot", ignoreCase = true) } ?: ""

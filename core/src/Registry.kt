@@ -12,7 +12,7 @@ interface Registry {
   fun <T: Any> require(type: KClass<T>): T
   fun <T: Any> requireAll(type: KClass<T>): List<T>
   fun contains(type: KClass<*>): Boolean
-  fun <T: Any> optional(type: KClass<T>) = if (contains(type)) require(type) else null
+  fun <T: Any> optional(type: KClass<T>) = ifOrNull(contains(type)) { require(type) }
 }
 
 interface MutableRegistry: Registry {

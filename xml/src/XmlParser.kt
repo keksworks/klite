@@ -209,5 +209,5 @@ private class PropInfo(val path: List<String>, val prop: KProperty1<*, *>) {
   val name get() = prop.name
   val type get() = prop.returnType
   val isCollection get() = type.jvmErasure.isSubclassOf(Collection::class)
-  val elemType = if (isCollection) prop.returnType.arguments.first().type else null
+  val elemType = ifOrNull(isCollection) { prop.returnType.arguments.first().type }
 }

@@ -35,10 +35,10 @@ class ServerIntegrationTest {
     }
 
     expect { runBlocking { http.get<String>("/api/hello/params") } }.toThrow<IOException>()
-      .messageToContain("""{"detail":"required is required","message":"required is required","status":400,"title":"Bad Request"}""")
+      .messageToContain("""{"status":400,"detail":"required is required","title":"Bad Request","message":"required is required"}""")
 
     expect { runBlocking { http.get<String>("/api/notfound") } }.toThrow<IOException>()
-      .messageToContain("""{"detail":"/api/notfound","message":"/api/notfound","status":404,"title":"Not Found"}""")
+      .messageToContain("""{"status":404,"detail":"/api/notfound","title":"Not Found","message":"/api/notfound"}""")
 
     server.stop()
   }

@@ -13,7 +13,7 @@ object Config {
   fun required(env: String) = optional(env) ?: error("$env should be provided as system property or env var")
 
   /** For dot-separated inheritance, e.g. logger level */
-  fun inherited(env: String): String? = optional(env) ?: if ("." in env) inherited(env.substringBeforeLast(".")) else null
+  fun inherited(env: String): String? = optional(env) ?: ifOrNull("." in env) { inherited(env.substringBeforeLast(".")) }
   fun inherited(env: String, default: String): String = inherited(env) ?: default
 
   /** List of active configurations, e.g. dev or prod, from ENV var */

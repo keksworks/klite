@@ -303,5 +303,5 @@ fun Connection.safeClose() = try { close() } catch (e: Exception) { logger().err
 
 inline fun <reified T: Wrapper> Wrapper.isWrapperFor(): Boolean = isWrapperFor(T::class.java)
 inline fun <reified T: Wrapper> Wrapper.unwrap(): T = unwrap(T::class.java)
-inline fun <T: Wrapper> Wrapper.unwrapOrNull(iface: Class<T>): T? = if (isWrapperFor(iface)) unwrap(iface) else null
+inline fun <T: Wrapper> Wrapper.unwrapOrNull(iface: Class<T>): T? = ifOrNull(isWrapperFor(iface)) { unwrap(iface) }
 inline fun <reified T: Wrapper> Wrapper.unwrapOrNull(): T? = unwrapOrNull(T::class.java)

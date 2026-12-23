@@ -59,7 +59,7 @@ class TSGeneratorTest {
   }
 
   @Test fun `custom types with type parameter`() {
-    expect(ts.render(CustomTypes::class)).toEqual(/* language=TypeScript */ "interface CustomTypes {date: LocalDate; id: TSID<CustomTypes>}")
+    expect(ts.render(CustomTypes::class)).toEqual(/* language=TypeScript */ "interface CustomTypes {id: TSID<CustomTypes>; date: LocalDate}")
     ts.printCustomTypes()
     expect(out.toString()).toEqual(/* language=TypeScript */ $$"""
 
@@ -74,12 +74,12 @@ class TSGeneratorTest {
     expect(ts.render(NoProps::class)).toEqual(null)
 
     expect(ts.render(Person::class)).toEqual( // language=TypeScript
-      "interface Person {hello: SomeEnum; name: string}")
+      "interface Person {name: string; hello: SomeEnum}")
 
     expect(ts.render(SomeData::class)).toEqual( // language=TypeScript
-      "interface SomeData {age: number; any: any; birthDate?: LocalDate; bytes: Array<number>; field: keyof Person; " +
-        "id: MyId<SomeData>; list: Array<SomeData>; map: Partial<Record<SomeEnum, Array<SomeData>>>; name: string; " +
-        "other?: SomeData; status: SomeDataStatus; tsid: TSID<SomeData>; hello: SomeEnum}")
+      "interface SomeData {name: string; age: number; birthDate?: LocalDate; id: MyId<SomeData>; other?: SomeData; " +
+        "list: Array<SomeData>; map: Partial<Record<SomeEnum, Array<SomeData>>>; any: any; status: SomeDataStatus; " +
+        "field: keyof Person; bytes: Array<number>; tsid: TSID<SomeData>; hello: SomeEnum}")
 
     expect(ts.render(FieldRule::class)).toEqual( // language=TypeScript
       "interface FieldRule<T> {field: keyof Hello; limits: Record<any, number>}")
@@ -89,7 +89,7 @@ class TSGeneratorTest {
     expect(ts.render(Shape::class)).toEqual(/* language=TypeScript */ """
       export type Shape = ShapeCircle | ShapeRect
       export interface ShapeCircle {radius: number}
-      export interface ShapeRect {height: number; width: number}
+      export interface ShapeRect {width: number; height: number}
     """.trimIndent())
   }
 

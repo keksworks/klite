@@ -36,7 +36,7 @@ fun RouterConfig.basicAuth(realm: String = "Auth", userProvider: (name: String, 
 }
 
 fun RouterConfig.basicAuth(users: Map<String, Password>, realm: String = "Auth") = basicAuth(realm) { name, password ->
-  if (users[name] == password) name else null
+  ifOrNull(users[name] == password) { name }
 }
 
 /** Parses `Authorization: Basic` credentials, null for anything malformed, so it can't fail the request */

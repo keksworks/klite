@@ -59,8 +59,8 @@ class JsonParser(private val reader: Reader, private val opts: JsonMapper, buffe
   private fun readObject(type: KType?, subTypes: JsonSubTypes? = null) = mutableMapOf<Any, Any?>().let { map ->
     val typeClass = type?.classifier as? KClass<*>
     val typeParams = typeClass?.typeParameters?.mapIndexed { i, t -> t.name to type.arguments[i].type }?.toMap() ?: emptyMap()
-    val mapTypes = if (typeClass == Map::class) type.arguments.let { it[0].type to it[1].type } else null
-    val props = if (mapTypes == null) typeClass?.jsonProperties else null
+    val mapTypes = ifOrNull(typeClass == Map::class) { type.arguments.let { it[0].type to it[1].type } }
+    val props = ifOrNull(mapTypes == null) { typeClass?.jsonProperties }
     val subTypes = subTypes ?: typeClass?.findAnnotation<JsonSubTypes>() ?: typeClass?.takeIf { it.isSealed }?.let { JsonSubTypes() }
     var subTypeValue: String? = null
 

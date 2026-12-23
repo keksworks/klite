@@ -139,7 +139,7 @@ open class TypedHttpClient(
   }
 
   private fun <T> Sequence<Event>.parseEvents(eventName: String? = null, type: KType): Sequence<T> = mapNotNull {
-    if ((eventName == null || it.name == eventName) && it.data is String && it.data != "[DONE]") parse(it.data, type) else null
+    ifOrNull((eventName == null || it.name == eventName) && it.data is String && it.data != "[DONE]") { parse(it.data, type) }
   }
 }
 

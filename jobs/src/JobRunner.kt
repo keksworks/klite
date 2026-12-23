@@ -74,7 +74,7 @@ open class JobRunner(
 
     try {
       tx?.attachToThread()
-      lockConn = if (!job.allowParallelRun) tx?.connection(db) ?: db.connection else null
+      lockConn = ifOrNull(!job.allowParallelRun) { tx?.connection(db) ?: db.connection }
       if (lockConn != null) {
         lockAcquired = lockConn.tryLock(job.name)
         if (!lockAcquired) return log.info("${job.name} locked, skipping")

@@ -42,7 +42,7 @@ open class OpenAIClient(
   override fun stream(input: String, vararg fileUrl: URI, params: Node): Sequence<String> =
     http.postSSE<Node>("/responses", mapOf("model" to model, "store" to store, "input" to toInput(input, fileUrl), "stream" to true) +
       this.params + params).mapNotNull { node ->
-      if (node.text("type") == "response.output_text.delta") node.text("delta") else null
+      ifOrNull(node.text("type") == "response.output_text.delta") { node.text("delta") }
     }
 
   private fun toInput(input: String, fileUrl: Array<out URI>): Any = if (fileUrl.isNotEmpty()) listOf(Input(listOf(

@@ -70,7 +70,7 @@ class Router(
   }
 
   private fun match(method: RequestMethod, path: String): Pair<Route, PathParams>? =
-    match(routesByMethod[method], path) ?: if (method == HEAD) match(routesByMethod[GET], path) else null
+    match(routesByMethod[method], path) ?: ifOrNull(method == HEAD) { match(routesByMethod[GET], path) }
 
   private fun match(routes: MethodRoutes?, path: String): Pair<Route, PathParams>? {
     if (routes == null) return null
