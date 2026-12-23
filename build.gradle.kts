@@ -50,7 +50,6 @@ subprojects {
     compilerOptions {
       jvmTarget.set(JvmTarget.JVM_21)
       freeCompilerArgs.addAll(
-        "-Xreturn-value-checker=check",
         "-Xcollection-literals",
         "-Xindy-allow-annotated-lambdas=false",
         "-opt-in=kotlin.ExperimentalStdlibApi",
