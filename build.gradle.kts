@@ -51,13 +51,12 @@ subprojects {
       jvmTarget.set(JvmTarget.JVM_21)
       freeCompilerArgs.addAll(
         "-Xcollection-literals",
-        "-Xcompanion-blocks-and-extensions",
+        "-Xcompanion-blocks",
         "-Xstrict-equality-for-structural-classes",
         "-Xindy-allow-annotated-lambdas=false",
         "-opt-in=kotlin.ExperimentalStdlibApi",
         "-opt-in=kotlin.time.ExperimentalTime",
       )
-      // only for tests: it marks all compiled classes as pre-release, so projects depending on Klite would fail to compile
       if (name == "compileTestKotlin") freeCompilerArgs.add("-Xfull-value-classes")
     }
   }
