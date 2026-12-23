@@ -198,7 +198,7 @@ open class TSGenerator(
     }
   }
 
-  companion object {
+  companion {
     internal const val tsDate = "\${number}-\${number}-\${number}"
     internal const val tsTimeShort = "\${number}:\${number}"
     internal const val tsTime = "$tsTimeShort:\${number}"
@@ -217,7 +217,7 @@ open class TSGenerator(
       Phone::class to "`+\${number}`",
     ).mapKeys { it.key.qualifiedName!! }
 
-    @JvmStatic fun main(args: Array<String>) {
+    fun main(args: Array<String>) {
       if (args.isEmpty())
         return err.println("Usage: <classes-dir> ...custom.Type=tsType ...package.IncludeThisType " +
           "[-o <output-file>] [-p <prepend-text>] [-t package.TestData] [-r <routes-regex>]")
@@ -239,8 +239,8 @@ open class TSGenerator(
         }
       }
     }
-
-    @JvmStatic private fun MutableList<String>.args(prefix: String): List<String> =
-      filterIndexed { i, s -> i > 0 && getOrNull(i - 1) == prefix }.also { removeAll(it + prefix) }
   }
 }
+
+private fun MutableList<String>.args(prefix: String): List<String> =
+  filterIndexed { i, s -> i > 0 && getOrNull(i - 1) == prefix }.also { removeAll(it + prefix) }

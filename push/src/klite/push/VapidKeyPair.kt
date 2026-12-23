@@ -11,7 +11,7 @@ import java.security.spec.ECGenParameterSpec
 import java.security.spec.PKCS8EncodedKeySpec
 
 data class VapidKeyPair(val publicKey: String, val privateKey: ECPrivateKey) {
-  companion object {
+  companion {
     fun generate(): VapidKeyPair {
       val kpg = KeyPairGenerator.getInstance("EC")
       kpg.initialize(ECGenParameterSpec("secp256r1"))
@@ -32,7 +32,7 @@ data class VapidKeyPair(val publicKey: String, val privateKey: ECPrivateKey) {
     }
 
     /** Generate VAPID key pair and print env vars for .env file */
-    @JvmStatic fun main(args: Array<String>) {
+    fun main(args: Array<String>) {
       val keyPair = generate()
       val privKeyBytes = keyPair.privateKey.encoded
       println("WEB_PUSH_VAPID_PUBLIC_KEY=${keyPair.publicKey}")
