@@ -1,6 +1,5 @@
 package klite
 
-import klite.Decimal.Companion.CENTS
 import java.lang.Math.*
 import kotlin.math.absoluteValue
 import kotlin.math.roundToLong
@@ -12,7 +11,7 @@ import kotlin.math.sign
  * Operations resulting in Long overflow will throw ArithmeticException.
  */
 class Decimal internal constructor(private val c: Long): Comparable<Decimal>, Number() {
-  companion object {
+  companion {
     const val CENTS = 100L
     val MAX_VALUE = Decimal(Long.MAX_VALUE)
     val MIN_VALUE = Decimal(Long.MIN_VALUE)

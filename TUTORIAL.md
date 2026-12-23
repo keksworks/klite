@@ -22,6 +22,13 @@ dependencies {
   fun klite(module: String) = "com.github.keksworks.klite:klite-$module:LASTEST_VERSION_HERE"
   implementation(klite("server"))
 }
+
+// needed for some Klite constants/functions, e.g. Decimal.ZERO
+kotlin {
+  compilerOptions {
+    freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
+  }
+}
 ```
 
 Fortunately, you won't get anything extra besides Klite itself, as it has no other dependencies, not even 3rd-party http server.

@@ -148,6 +148,13 @@ Klite builds are available from [jitpack](https://jitpack.io/#keksworks/klite), 
     testImplementation(klite("jdbc-test"))
     // ...
   }
+
+  // needed for some Klite constants/functions, e.g. Decimal.ZERO
+  kotlin {
+    compilerOptions {
+      freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
+    }
+  }
 ```
 
 Also configure your IDE to download dependency sources (in Intellij -> Settings -> Advanced Settings), which will serve as documentation during development.

@@ -36,6 +36,13 @@ dependencies {
   implementation(klite("json")) // For JSON support
   implementation(klite("jdbc")) // For database support
 }
+
+// needed for some Klite constants/functions, e.g. Decimal.ZERO
+kotlin {
+  compilerOptions {
+    freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
+  }
+}
 ```
 
 Create a simple server in your `main` function:
