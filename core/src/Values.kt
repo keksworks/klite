@@ -35,13 +35,13 @@ fun <T: Any> T.toValuesSkipping(vararg skip: KProperty1<T, *>) =
 
 fun <T> KProperty1<T, *>.valueOf(o: T) = try {
   val v = get(o)
-  if (v != null && !v::class.java.isSynthetic && v::class.isValue && v.unboxInline() == null) null else v // workaround for a bug in kotlin-reflect: https://youtrack.jetbrains.com/issue/KT-57590
+  if (v != null && v::class.isInline && v.unboxInline() == null) null else v // workaround for a bug in kotlin-reflect: https://youtrack.jetbrains.com/issue/KT-57590
 } catch (e: InvocationTargetException) { throw e.targetException }
 
 val classCreators = ConcurrentHashMap<KClass<*>, KFunction<*>>()
 
 fun <T: Any> KClass<T>.create(valueOf: (KParameter) -> Any?): T {
-  val creator = classCreators.getOrPut(this) { primaryConstructor ?: error("$this does not have primary constructor") } as KFunction<T>
+  val creator = classCreators.getOrPut(this) { primaryConstructor ?: return objectInstance ?: error("$this does not have primary constructor") } as KFunction<T>
   val args = HashMap<KParameter, Any?>()
   creator.parameters.forEach {
     val v = valueOf(it)

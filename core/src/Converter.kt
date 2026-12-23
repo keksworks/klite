@@ -7,7 +7,6 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KClass
 import kotlin.reflect.KType
 import kotlin.reflect.full.companionObjectInstance
-import kotlin.reflect.full.hasAnnotation
 import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.jvm.jvmErasure
 import kotlin.reflect.typeOf
@@ -22,7 +21,7 @@ private class NoConverter<T: Any>(val type: KClass<T>): FromStringConverter<T> {
  * Converts Strings to value types.
  * Supports enums, constructor invocation, parse() methods (e.g. java.time).
  * Can register custom converters with `use` method or extend [StringValue] for automatic handling.
- * Note: @JvmInline classes are converted by default, but Kotlin data are not; register them with `use` explicitly if needed.
+ * Note: @JvmInline classes are converted by default, but Kotlin data and full value classes are not; register them with `use` explicitly if needed.
  */
 @Suppress("UNCHECKED_CAST")
 object Converter {
@@ -58,7 +57,7 @@ object Converter {
   }
 
   private fun <T: Any> findCreator(type: KClass<T>): FromStringConverter<T>? =
-    if (type.isData) null else
+    if (type.isData || type.isValue && !type.isInline) null else
     if (type.isSubclassOf(Enum::class)) enumCreator(type) else
     try { javaConstructorCreator(type) }
     catch (e: NoSuchMethodException) {
@@ -76,7 +75,7 @@ object Converter {
 
   private fun <T: Any> javaConstructorCreator(type: KClass<T>): FromStringConverter<T> {
     val constructor = type.javaObjectType.getDeclaredConstructor(String::class.java)
-    if (type.isValue && type.hasAnnotation<JvmInline>()) constructor.isAccessible = true
+    if (type.isInline) constructor.isAccessible = true
     return { s ->
       try { constructor.newInstance(s) }
       catch (e: InvocationTargetException) { throw e.targetException }

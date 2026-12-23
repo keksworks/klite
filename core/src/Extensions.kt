@@ -21,6 +21,9 @@ fun <K, V> mapOfNotNull(vararg pairs: Pair<K, V?>?) = notNullValues(*pairs).toMa
 
 val KType.java get() = (classifier as KClass<*>).java
 
+/** true for single-value `@JvmInline` classes, but not for full value classes, which behave like data classes */
+val KClass<*>.isInline get() = java.isAnnotationPresent(JvmInline::class.java)
+
 private val unboxMethods = ConcurrentHashMap<Class<*>, MethodHandle>()
 fun Any.unboxInline() = unboxMethods.getOrPut(javaClass) {
   MethodHandles.lookup().unreflect(javaClass.getMethod("unbox-impl"))

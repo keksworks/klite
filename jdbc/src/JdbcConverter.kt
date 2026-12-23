@@ -2,8 +2,8 @@ package klite.jdbc
 
 import klite.Converter
 import klite.Decimal
-import klite.annotations.annotation
 import klite.d
+import klite.isInline
 import klite.unboxInline
 import java.lang.reflect.Modifier.STATIC
 import java.math.BigDecimal
@@ -20,7 +20,6 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KClass
 import kotlin.reflect.KType
-import kotlin.reflect.full.hasAnnotation
 import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.jvm.jvmErasure
 import kotlin.uuid.Uuid
@@ -60,7 +59,7 @@ object JdbcConverter {
     return when {
       converters.contains(cls) -> (converters[cls] as ToJdbcConverter<Any>).invoke(v, conn)
       cls.javaPrimitiveType != null || nativeTypes.contains(cls) -> v
-      cls.isValue && cls.hasAnnotation<JvmInline>() -> v.unboxInline()
+      cls.isInline -> v.unboxInline()
       Converter.supports(cls) -> v.toString()
       v is Collection<*> -> conn!!.createArrayOf(v.firstOrNull()?.let { arrayType(it.javaClass) } ?: "varchar", v.map { to(it, conn) }.toTypedArray())
       v is Array<*> -> conn!!.createArrayOf(arrayType(v.javaClass.componentType), v.map { to(it, conn) }.toTypedArray())
@@ -75,7 +74,7 @@ object JdbcConverter {
     LocalTime::class.java.isAssignableFrom(c) -> "time"
     LocalDateTime::class.java.isAssignableFrom(c) -> "timestamp"
     Instant::class.java.isAssignableFrom(c) || kotlin.time.Instant::class.java.isAssignableFrom(c) -> "timestamptz"
-    c.isAnnotationPresent(JvmInline::class.java) -> c.declaredFields.find { it.modifiers and STATIC == 0 }?.type?.let { arrayType(it) } ?: "varchar"
+    c.kotlin.isInline -> c.declaredFields.find { it.modifiers and STATIC == 0 }?.type?.let { arrayType(it) } ?: "varchar"
     else -> "varchar"
   }
 
@@ -97,7 +96,7 @@ object JdbcConverter {
     LocalDateTime::class -> (v as? Timestamp)?.toLocalDateTime()
     Decimal::class -> v?.toString()?.d
     else -> if (v == null) null
-    else if (target?.annotation<JvmInline>() != null || target == Decimal::class) target.primaryConstructor!!.call(v)
+    else if (target?.isInline == true || target == Decimal::class) target.primaryConstructor!!.call(v)
     else if (v is String && target != null && target != String::class) Converter.from(v, target) else v
   }
 }

@@ -21,7 +21,7 @@ class Session(
   fun <T> get(key: String, type: KType): T? = params[key]?.let { v ->
     val cls = type.jvmErasure
     if (cls.isInstance(v)) return v as T
-    else if (cls.isValue) runCatching { cls.primaryConstructor?.call(v) }.getOrNull()?.let { return it as T }
+    else if (cls.isInline) runCatching { cls.primaryConstructor?.call(v) }.getOrNull()?.let { return it as T }
     Converter.from(v.toString(), type)
   }
 

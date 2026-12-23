@@ -12,6 +12,10 @@ import kotlin.reflect.full.createType
 import kotlin.reflect.full.starProjectedType
 
 class JsonSchemaTest {
+  @Test fun `full value class`() {
+    expect(Label::class.starProjectedType.toJsonSchema()).toEqual(mapOf("type" to "object", "properties" to mapOf("text" to mapOf("type" to "string")), "required" to setOf("text")))
+  }
+
   @Test fun `primitive types`() {
     expect(Boolean::class.starProjectedType.toJsonSchema()).toEqual(mapOf("type" to "boolean"))
     expect(Int::class.starProjectedType.toJsonSchema()).toEqual(mapOf("type" to "integer", "format" to "int32"))

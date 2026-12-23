@@ -60,6 +60,20 @@ data class ContainerWithExplicitSubtypes(
 
 @JvmInline value class MyId<out T>(val uuid: UUID = UUID.randomUUID())
 
+value class Point(val x: Int, val y: Int = 0)
+value class Label(val text: String)
+data class Marker(val point: Point, val label: Label, val path: List<Point> = emptyList(), val nullable: Point? = null)
+
+sealed interface Response {
+  value class Found(val name: String): Response
+  value object Unknown: Response
+}
+
+sealed value class Interval protected constructor(start: Int, end: Int) {
+  init { require(start <= end) { "start should be before end" } }
+  value class Days(val start: Int, val end: Int): Interval(start, end)
+}
+
 enum class SomeEnum { HELLO, WORLD }
 enum class EnumWithFields(val bool: Boolean, val num: Int, val other: SomeEnum) {
   HELLO(true, 1, SomeEnum.HELLO), WORLD(false, 2, SomeEnum.WORLD)

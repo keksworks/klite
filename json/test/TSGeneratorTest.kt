@@ -58,6 +58,15 @@ class TSGeneratorTest {
     expect(ts.render(CountryCode::class)).toEqual(/* language=TypeScript */ "type CountryCode = string")
   }
 
+  @Test fun `full value classes`() {
+    expect(ts.render(Point::class)).toEqual(/* language=TypeScript */ "interface Point {x: number; y: number}")
+    expect(ts.render(Label::class)).toEqual(/* language=TypeScript */ "interface Label {text: string}")
+    expect(ts.render(Interval::class)).toEqual(/* language=TypeScript */ """
+      export type Interval = IntervalDays
+      export interface IntervalDays {start: number; end: number}
+    """.trimIndent())
+  }
+
   @Test fun `custom types with type parameter`() {
     expect(ts.render(CustomTypes::class)).toEqual(/* language=TypeScript */ "interface CustomTypes {id: TSID<CustomTypes>; date: LocalDate}")
     ts.printCustomTypes()

@@ -107,9 +107,10 @@ open class TSGenerator(
 
   @Language("TypeScript") open fun render(cls: KClass<*>) =
     if (cls.isData || cls.java.isInterface && !cls.java.isAnnotation) renderInterface(cls)
-    else if (cls.isValue) renderInline(cls)
+    else if (cls.isInline) renderInline(cls)
     else if (cls.isSubclassOf(Enum::class)) renderEnum(cls)
     else if (cls.hasAnnotation<JsonSubTypes>() || cls.isSealed) renderSealed(cls)
+    else if (cls.isValue) renderInterface(cls)
     else null
 
   protected open fun <E: Any> renderEnum(cls: KClass<E>): String {

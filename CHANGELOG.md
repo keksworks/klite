@@ -1,6 +1,8 @@
 # Upcoming 2.2.0
-* core: update to Kotlin 2.5.0, it is recommended to add `-Xcompanion-blocks-and-extensions` to `freeCompilerArgs` in your project, as some Klite classes now use `companion {}` blocks
+* core: update to Kotlin 2.5, it is recommended to add `-Xcompanion-blocks-and-extensions` to `freeCompilerArgs` in your project, as some Klite classes now use `companion {}` blocks
   * replace `import klite.StatusCode.Companion.OK` with `import klite.StatusCode.OK`, `import klite.Decimal.Companion.ZERO` with `import klite.Decimal.ZERO`, etc
+* core/json: support Kotlin 2.5 full value classes (`-Xfull-value-classes`), which are treated like data classes, only `@JvmInline` ones are unwrapped to a single value
+* json: `object` subtypes of sealed classes can now be parsed
 * json: objects and TS types are now rendered in property declaration, due to the change in Kotlin 2.5.0 reflection
 * email: drop charset declaration from `EmailContent` as some server can re-encode multipart and get confused
 * email: render action button as table with paddings, so it looks nicely in Outlook

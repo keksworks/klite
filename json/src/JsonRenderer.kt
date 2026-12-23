@@ -26,7 +26,7 @@ class JsonRenderer(private val out: Writer, private val opts: JsonMapper): AutoC
       is Map<*, *> -> writeObjectEntries(o.asSequence())
       null, is Number, is Boolean -> write(o.toString())
       else ->
-        if (o::class.isValue && o::class.hasAnnotation<JvmInline>() && !inlineAsString(o)) writeValue(o.unboxInline(), key, prop)
+        if (o::class.isInline && !inlineAsString(o)) writeValue(o.unboxInline(), key, prop)
         else if (Converter.supports(o::class)) writeString(o.toString())
         else writeObject(o, prop)
     }

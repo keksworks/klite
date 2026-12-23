@@ -64,6 +64,10 @@ class ConverterTest {
     expect(Converter.from<SingleValueData>("hello")).toEqual(SingleValueData("hello"))
   }
 
+  @Test fun `no auto-creation of full value classes`() {
+    expect(Converter.supports(FullValue::class)).toEqual(false)
+  }
+
   @Test fun `companion object initialization`() {
     expect(Converter.from<DataWithCompanion>("hello")).toEqual(DataWithCompanion("hello"))
     expect(Converter.from<KProperty1<IndirectDataWithCompanion, Any>>("s")).toEqual(IndirectDataWithCompanion::s)
@@ -100,6 +104,7 @@ class ConverterTest {
 }
 
 data class SingleValueData(val s: String)
+value class FullValue(val s: String)
 
 data class DataWithCompanion(val s: String) {
   companion object {

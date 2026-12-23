@@ -43,6 +43,13 @@ class JsonRendererTest {
     expect(mapper.render(InlineString("abc"))).toEqual("\"abc\"")
   }
 
+  @Test fun `full value classes`() {
+    expect(mapper.render(Point(1, 2))).toEqual("""{"x":1,"y":2}""")
+    expect(mapper.render(Label("a"))).toEqual("""{"text":"a"}""")
+    expect(mapper.render(Marker(Point(1, 2), Label("a"), listOf(Point(3))))).toEqual("""{"point":{"x":1,"y":2},"label":{"text":"a"},"path":[{"x":3,"y":0}]}""")
+    expect(mapper.render(listOf(Response.Found("a"), Response.Unknown))).toEqual("""[{"type":"Found","name":"a"},{"type":"Unknown"}]""")
+  }
+
   @Test fun array() {
     expect(mapper.render(emptyList<Any>())).toEqual("[]")
     expect(mapper.render(listOf("a", 1, 3))).toEqual("[\"a\",1,3]")

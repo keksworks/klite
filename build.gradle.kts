@@ -57,6 +57,8 @@ subprojects {
         "-opt-in=kotlin.ExperimentalStdlibApi",
         "-opt-in=kotlin.time.ExperimentalTime",
       )
+      // only for tests: it marks all compiled classes as pre-release, so projects depending on Klite would fail to compile
+      if (name == "compileTestKotlin") freeCompilerArgs.add("-Xfull-value-classes")
     }
   }
 
