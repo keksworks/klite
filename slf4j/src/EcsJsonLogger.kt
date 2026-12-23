@@ -11,7 +11,7 @@ import java.time.Instant
  * `Config["LOGGER_CLASS"] = EcsJsonLogger::class.qualifiedName!!`
  */
 open class EcsJsonLogger(name: String): StackTraceOptimizingLogger(name) {
-  companion object {
+  companion {
     private val levels = Level.entries.associateWith { it.name.lowercase() }
     private val serviceName = Config.optional("LOGGER_SERVICE_NAME")
     private val serviceVersion = Config.optional("LOGGER_SERVICE_VERSION")

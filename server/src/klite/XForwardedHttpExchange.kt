@@ -6,7 +6,7 @@ package klite
  */
 open class XForwardedHttpExchange(original: OriginalHttpExchange, config: RouterConfig, sessionStore: SessionStore?, requestId: String):
   HttpExchange(original, config, sessionStore, requestId) {
-  companion object {
+  companion {
     private val forwardedIPIndexFromEnd = Config.optional("XFORWARDED_IP_FROM_END", "1").toInt()
   }
   override val remoteAddress get() = header("X-Forwarded-For")?.split(',')?.let { it.getOrNull(it.size - forwardedIPIndexFromEnd)?.trim() } ?: super.remoteAddress

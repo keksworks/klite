@@ -16,7 +16,7 @@ class Email(email: String): StringValue(email.trim().lowercase()) {
 }
 
 class Phone(phone: String): StringValue(phone.replace(removeChars, "")) {
-  companion object {
+  companion {
     private val removeChars = "[\\s-()]+".toRegex()
     private val valid = "\\+[0-9]{9,}".toRegex()
   }

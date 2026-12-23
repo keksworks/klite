@@ -42,7 +42,7 @@ class WebPushClient(
 ) {
   private val random = SecureRandom()
 
-  companion object {
+  companion {
     private val P256_PARAMS: ECParameterSpec by lazy {
       val dummyKpg = KeyPairGenerator.getInstance("EC")
       dummyKpg.initialize(ECGenParameterSpec("secp256r1"))

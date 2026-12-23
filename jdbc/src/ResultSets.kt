@@ -88,7 +88,7 @@ internal fun ResultSet.withJoinPrefixes(select: String): ResultSet {
 }
 
 private class PrefixedColumns(private val rs: ResultSet, private val aliases: List<String>): InvocationHandler {
-  companion object {
+  companion {
     private val intHandles = ConcurrentHashMap<Method, MethodHandle>()
 
     private fun intHandle(method: Method): MethodHandle = intHandles.getOrPut(method) {
