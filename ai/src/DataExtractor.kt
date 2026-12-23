@@ -46,7 +46,7 @@ class DataExtractor(
         val continued = response?.id != null
         prompt = (if (continued) "" else prompt) + "\nTry again, got $e"
         state += "\nTry again, got $e"
-        if (continued) files = emptyArray()
+        if (continued) files = []
       }
     }
     error("Failed to extract $type after $numAttempts attempts")

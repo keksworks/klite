@@ -8,7 +8,7 @@ import org.intellij.lang.annotations.Language
 private val nsRegex = "(</?)([^<>:\\s]+):".toRegex()
 
 @Language("xml")
-fun String.extractXmlTag(tagName: String, preserveNs: Set<String> = emptySet()): String {
+fun String.extractXmlTag(tagName: String, preserveNs: Set<String> = []): String {
   val nsPrefixes = preserveNs.associateBy { """xmlns:([^<>=\s]*+)\s*+="${Regex.escape(it)}"""".toRegex().find(this)?.groups?.get(1)?.value }
   val open = Regex("<([^<>:\\s]+:)?${Regex.escape(tagName)}(?=[\\s/>])").find(this) ?: error("Tag <$tagName> not found in XML")
   val closeTag = "</${open.groupValues[1]}$tagName>"

@@ -7,7 +7,7 @@ typealias Node = Map<String, Any?>
 fun <T: Any> Node.childOrNull(key: String) = get(key) as T?
 fun <T: Any> Node.child(key: String) = (childOrNull<T>(key) ?: throw NullPointerException("$key is absent"))
 fun <T> Node.children(key: String): List<T> = childOrNull<Any>(key).let {
-  if (it == null) emptyList() else it as? List<T> ?: listOf(it as T)
+  if (it == null) [] else it as? List<T> ?: [it as T]
 }
 fun Node.at(key: String) = child<Node>(key)
 fun Node.atOrNull(key: String) = childOrNull<Node>(key)

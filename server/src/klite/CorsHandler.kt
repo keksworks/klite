@@ -13,7 +13,7 @@ open class CorsHandler(
   val maxAge: Duration = 7.days,
   val allowedOrigins: Set<String>? = null,
   val allowCredentials: Boolean = allowedOrigins != null,
-  val allowedMethods: Set<RequestMethod> = setOf(GET, POST, PUT, PATCH, DELETE),
+  val allowedMethods: Set<RequestMethod> = [GET, POST, PUT, PATCH, DELETE],
   val allowedHeaders: Set<String>? = null
 ): Before {
   override fun before(exchange: HttpExchange) {

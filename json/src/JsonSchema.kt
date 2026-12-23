@@ -11,7 +11,7 @@ import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.full.primaryConstructor
 
 /** @param skipFields names of optional properties to omit from the generated schema */
-fun KType.toJsonSchema(response: Boolean = false, skipFields: Set<String> = emptySet()): Map<String, Any?>? {
+fun KType.toJsonSchema(response: Boolean = false, skipFields: Set<String> = []): Map<String, Any?>? {
   val cls = classifier as? KClass<*> ?: return null
   if (cls.qualifiedName?.startsWith("kotlin.Function") == true) return null // workaround for https://youtrack.jetbrains.com/issue/KT-83608
   return when {

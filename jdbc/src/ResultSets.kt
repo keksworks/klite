@@ -83,7 +83,7 @@ inline fun <reified T: Enum<T>> ResultSet.getEnumOrNull(column: String) = getStr
 internal fun ResultSet.withJoinPrefixes(select: String): ResultSet {
   val aliases = joinAliases(select)
   return if (aliases.isEmpty()) this
-  else Proxy.newProxyInstance(ResultSet::class.java.classLoader, arrayOf(ResultSet::class.java),
+  else Proxy.newProxyInstance(ResultSet::class.java.classLoader, [ResultSet::class.java],
     PrefixedColumns(this, aliases)) as ResultSet
 }
 
@@ -133,7 +133,7 @@ private fun joinedPrefixes(md: ResultSetMetaData, aliases: List<String>): Map<St
   return map
 }
 
-private val joinRegex = "\\bjoin\\s+(\\w+?)(\\s+as)?(\\s+(\\w+?))?\\s+(on|using)\\b".toRegex(setOf(IGNORE_CASE, MULTILINE))
+private val joinRegex = "\\bjoin\\s+(\\w+?)(\\s+as)?(\\s+(\\w+?))?\\s+(on|using)\\b".toRegex([IGNORE_CASE, MULTILINE])
 internal fun joinAliases(select: String) =
-  if (!select.contains("join", ignoreCase = true)) emptyList()
+  if (!select.contains("join", ignoreCase = true)) []
   else joinRegex.findAll(select).map { it.groupValues[4].trimToNull() ?: it.groupValues[1] }.toList()

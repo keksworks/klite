@@ -57,7 +57,7 @@ abstract class McpRoutes(
     }
     val result = func.callBy(funcParams)
     val json = renderResult(result)
-    return ToolCallResult(listOf(ToolContent(text = json)))
+    return ToolCallResult([ToolContent(text = json)])
   }
 
   open fun renderResult(result: Any?): String = jsonMapper.render(result)

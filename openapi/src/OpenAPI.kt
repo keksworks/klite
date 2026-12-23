@@ -26,7 +26,7 @@ import org.intellij.lang.annotations.Language
  */
 // Generate entities separately, and reference them. To enable TS generation
 // TODO: support @Schema(description on data classes and fields)
-fun Router.openApi(path: String = "/openapi", annotations: List<Annotation> = emptyList(), swaggerUIConfig: Map<String, Comparable<*>> = emptyMap()) {
+fun Router.openApi(path: String = "/openapi", annotations: List<Annotation> = [], swaggerUIConfig: Map<String, Comparable<*>> = emptyMap()) {
   val hidden = annotations + Hidden()
   val jsonBody = JsonBody()
   fun HttpExchange.generateOpenAPIAsJson() {

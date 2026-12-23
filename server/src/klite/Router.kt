@@ -122,12 +122,12 @@ enum class RequestMethod(val hasBody: Boolean = true) {
 open class Route(
   val method: RequestMethod,
   val path: String,
-  annotations: List<Annotation> = emptyList(),
+  annotations: List<Annotation> = [],
   val handler: Handler
 ): KAnnotatedElement {
   lateinit var pathRegex: Regex; internal set
 
-  constructor(method: RequestMethod, path: Regex, annotations: List<Annotation> = emptyList(), originalPath: String = path.pattern,
+  constructor(method: RequestMethod, path: Regex, annotations: List<Annotation> = [], originalPath: String = path.pattern,
               handler: Handler): this(method, originalPath, annotations, handler) {
     this.pathRegex = path
   }
@@ -145,7 +145,7 @@ open class Route(
   }
 
   private fun anonymousHandlerAnnotations(handler: Handler) =
-    handler.javaClass.methods.find { it.name.startsWith("invoke") && it.annotations.isNotEmpty() }?.annotations?.toList() ?: emptyList()
+    handler.javaClass.methods.find { it.name.startsWith("invoke") && it.annotations.isNotEmpty() }?.annotations?.toList() ?: []
 }
 
 class NotFoundRoute(path: String, notFoundHandler: Handler): Route(OPTIONS, path, handler = notFoundHandler)
@@ -160,7 +160,7 @@ open class PathParamRegexer(private val paramConverter: Regex = "(^|/):([^/]+)".
 class PathParams(private val groups: MatchGroupCollection?, private val namedGroups: Map<String, Int> = emptyMap()): Params {
   override val entries get() = throw NotImplementedError()
   override val keys get() = throw NotImplementedError()
-  override val values get() = groups?.map { it?.value } ?: emptyList()
+  override val values get() = groups?.map { it?.value } ?: []
   override val size get() = groups?.size ?: 0
   override fun isEmpty() = groups?.isEmpty() ?: true
   override fun get(key: String) = namedGroups[key]?.let { groups?.get(it) }?.value

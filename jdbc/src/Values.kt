@@ -35,7 +35,7 @@ fun <T: Any> ResultSet.create(type: KClass<T>, vararg provided: PropValue<T, *>,
   }
 }
 
-fun <T: Any> T.toDBValues(vararg provided: PropValue<T, *>, skip: Collection<KProperty1<T, *>> = emptyList()): Map<KProperty1<T, *>, Any?> {
+fun <T: Any> T.toDBValues(vararg provided: PropValue<T, *>, skip: Collection<KProperty1<T, *>> = []): Map<KProperty1<T, *>, Any?> {
   val values = toValues(*provided, skip = skip) as MutableMap
   val meta = this::class.annotationMeta()
   if (meta.isEmpty()) return values

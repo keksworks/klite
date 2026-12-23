@@ -74,7 +74,7 @@ fun Server.metrics(path: String = "/metrics", befores: Router.() -> Unit = {}) {
   }
 }
 
-fun Router.metrics(path: String = "/metrics", keyPrefix: String = "", annotations: List<Annotation> = emptyList()) {
+fun Router.metrics(path: String = "/metrics", keyPrefix: String = "", annotations: List<Annotation> = []) {
   registerJvmMetrics()
   val renderer = OpenMetricsRenderer(keyPrefix = keyPrefix)
   add(Route(GET, path, annotations) {

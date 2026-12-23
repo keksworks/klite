@@ -122,4 +122,4 @@ open class ImapEmailReader(
 
 fun Message.markSeen() = setFlag(SEEN, true)
 fun Message.delete() = setFlag(DELETED, true)
-fun Message.moveTo(target: Folder) = folder.copyMessages(arrayOf(this), target).also { delete() }
+fun Message.moveTo(target: Folder) = folder.copyMessages([this], target).also { delete() }

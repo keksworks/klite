@@ -22,13 +22,13 @@ data class ToolsListResult(val tools: List<Tool>)
 
 data class Tool(val name: String, val description: String, val inputSchema: ToolSchema)
 
-data class ToolSchema(val type: String = "object", val properties: Node, val required: List<String> = emptyList())
+data class ToolSchema(val type: String = "object", val properties: Node, val required: List<String> = [])
 
 data class ToolCallResult(val content: List<ToolContent>)
 
 data class ToolContent(val type: String = "text", val text: String)
 
-data class ResourcesListResult(val resources: List<Any> = emptyList())
+data class ResourcesListResult(val resources: List<Any> = [])
 
 data class JsonRpcRequest(val jsonrpc: String = "2.0", val id: Any? = null, val method: String, val params: Node = emptyMap())
 

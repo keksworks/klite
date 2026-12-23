@@ -7,7 +7,7 @@ import kotlin.reflect.full.hasAnnotation
  * Will start and close DB transaction for each request.
  * Normal finish or StatusCodeException will commit, any other Exception will rollback.
  */
-class RequestTransactionHandler(val exclude: Set<RequestMethod> = emptySet()): Extension {
+class RequestTransactionHandler(val exclude: Set<RequestMethod> = []): Extension {
   override fun install(config: RouterConfig) = config.run {
     decorator { exchange, handler -> decorate(exchange, handler) }
   }

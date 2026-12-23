@@ -161,7 +161,7 @@ open class TSGenerator(
 
   protected open fun tsType(type: KType?): String {
     val cls = type?.classifier as? KClass<*>
-    val args = type?.arguments ?: emptyList()
+    val args = type?.arguments ?: []
     val customType = listOf(type?.toString(), type?.jvmErasure?.qualifiedName).find { it in customTypes }
     val ts = customType?.also { usedCustomTypes += it }?.substringAfterLast(".") ?: when {
       cls == null || cls == Any::class -> "any"

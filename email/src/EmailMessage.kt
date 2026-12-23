@@ -14,7 +14,7 @@ import javax.mail.internet.MimeUtility
 data class EmailMessage(
   val from: Named,
   val to: List<Named>,
-  val cc: List<Named> = emptyList(),
+  val cc: List<Named> = [],
   val subject: String,
   val receivedAt: Instant,
   val text: String? = null,
@@ -26,7 +26,7 @@ data class EmailMessage(
   val replyTo: Named? get() = header("reply-to")?.let { InternetAddress.parse(it).firstOrNull() }?.toNamed()
   val deliveredTo: Email? get() = header("delivered-to")?.let { InternetAddress.parse(it).firstOrNull() }?.let { Email(it.address) }
 
-  fun headers(name: String) = headers[name.lowercase()] ?: emptyList()
+  fun headers(name: String) = headers[name.lowercase()] ?: []
   fun header(name: String) = headers(name).firstOrNull()
 }
 
@@ -54,7 +54,7 @@ private fun Part.headersLowercase() = allHeaders.toList().groupBy({ it.name.lowe
 
 private fun Message.recipientsOfType(type: RecipientType) = getRecipients(type).addresses
 
-private val Array<Address>?.addresses get() = this?.filterIsInstance<InternetAddress>()?.map { it.toNamed() } ?: emptyList()
+private val Array<Address>?.addresses get() = this?.filterIsInstance<InternetAddress>()?.map { it.toNamed() } ?: []
 
 private fun Part.collectBody(text: StringBuilder, html: StringBuilder, attachments: MutableMap<String, ByteArray>) {
   when {

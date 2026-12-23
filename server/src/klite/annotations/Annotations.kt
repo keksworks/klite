@@ -42,7 +42,7 @@ import kotlin.reflect.jvm.javaMethod
  * Non-annotated custom class is interpreted as the whole POST/PUT body, e.g. a data class deserialized from json.
  */
 @Suppress("NAME_SHADOWING")
-fun Router.annotated(path: String = "", routes: Any, annotations: List<Annotation> = emptyList()) {
+fun Router.annotated(path: String = "", routes: Any, annotations: List<Annotation> = []) {
   val cls = routes::class
   val path = path + (cls.annotation<Path>()?.value ?: "")
   val classDecorators = mutableListOf<Decorator>()
@@ -57,7 +57,7 @@ fun Router.annotated(path: String = "", routes: Any, annotations: List<Annotatio
 }
 
 fun Router.annotated(routes: Any) = annotated("", routes)
-inline fun <reified T: Any> Router.annotated(path: String = "", annotations: List<Annotation> = emptyList()) = annotated(path, require<T>(), annotations)
+inline fun <reified T: Any> Router.annotated(path: String = "", annotations: List<Annotation> = []) = annotated(path, require<T>(), annotations)
 
 private val packageName = GET::class.java.packageName
 private val KAnnotatedElement.kliteAnnotation get() = annotations.filter { it.annotationClass.java.packageName == packageName }

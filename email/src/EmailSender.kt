@@ -16,9 +16,9 @@ fun Address.toNamed() = (this as InternetAddress).let { Named(Email(it.address),
 
 interface EmailSender {
   fun send(to: Email, subject: String, body: String, bodyMimeType: String = MimeTypes.text, attachments: Map<String, ByteArray> = emptyMap(),
-           cc: List<Email> = emptyList(), bcc: List<Email> = emptyList(), from: Named? = null, headers: Map<String, String> = emptyMap())
+           cc: List<Email> = [], bcc: List<Email> = [], from: Named? = null, headers: Map<String, String> = emptyMap())
 
-  fun send(to: Email, content: EmailContent, attachments: Map<String, ByteArray> = emptyMap(), cc: List<Email> = emptyList(), bcc: List<Email> = emptyList()) =
+  fun send(to: Email, content: EmailContent, attachments: Map<String, ByteArray> = emptyMap(), cc: List<Email> = [], bcc: List<Email> = []) =
     send(to, content.subject, content.fullHtml(), MimeTypes.html, attachments, cc, bcc, content.from, content.headers)
 }
 

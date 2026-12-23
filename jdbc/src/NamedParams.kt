@@ -23,7 +23,7 @@ private fun isNamedParam(key: ColName) = key is String && key.startsWith(namedPa
  * Colons inside strings, quoted identifiers, comments, and `::` casts are left untouched.
  * Positional values (from regular conditions) are consumed by `?` placeholders to preserve their order.
  */
-internal fun resolveNamedParams(sql: String, named: Map<String, Any?>, positional: List<Any?> = emptyList()): Pair<String, List<Any?>> {
+internal fun resolveNamedParams(sql: String, named: Map<String, Any?>, positional: List<Any?> = []): Pair<String, List<Any?>> {
   if (named.isEmpty()) return sql to positional
   val positionals = positional.iterator()
   val values = mutableListOf<Any?>()

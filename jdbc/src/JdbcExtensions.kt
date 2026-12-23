@@ -34,7 +34,7 @@ typealias Values = ValueMap
 fun <R, ID> DB.select(@Language("SQL", prefix = selectFrom) table: String, id: ID, column: String = "id", @Language("SQL", prefix = selectFromTable) suffix: String = "", mapper: Mapper<R>): R =
   select(table, listOf(column to id), suffix, ArrayList(1), mapper).firstOrNull() ?: throw NoSuchElementException("${table.substringBefore(" ")}:$id not found")
 
-fun <R, C: MutableCollection<R>> DB.select(@Language("SQL", prefix = selectFrom) table: String, where: Where = emptyList(), @Language("SQL", prefix = selectFromTable) suffix: String = "", into: C, mapper: Mapper<R>): C =
+fun <R, C: MutableCollection<R>> DB.select(@Language("SQL", prefix = selectFrom) table: String, where: Where = [], @Language("SQL", prefix = selectFromTable) suffix: String = "", into: C, mapper: Mapper<R>): C =
   query(selectFrom + q(table), where, suffix, into, mapper)
 
 inline fun <R> DB.select(@Language("SQL", prefix = selectFrom) table: String, vararg where: ColValue?, @Language("SQL", prefix = selectFromTable) suffix: String = "", noinline mapper: Mapper<R>): List<R> =
@@ -49,7 +49,7 @@ inline fun <reified R> DB.select(@Language("SQL", prefix = selectFrom) table: St
 inline fun <reified R> DB.select(@Language("SQL", prefix = selectFrom) table: String, vararg where: ColValue?, @Language("SQL", prefix = selectFromTable) suffix: String = ""): List<R> =
   select(table, *where, suffix = suffix) { create() }
 
-fun <R, C: MutableCollection<R>> DB.query(@Language("SQL") select: String, where: Where = emptyList(), @Language("SQL", prefix = selectFromTable) suffix: String = "", into: C, mapper: Mapper<R>): C {
+fun <R, C: MutableCollection<R>> DB.query(@Language("SQL") select: String, where: Where = [], @Language("SQL", prefix = selectFromTable) suffix: String = "", into: C, mapper: Mapper<R>): C {
   val (namedParams, conditions) = where.splitNamedParams()
   val converted = whereConvert(conditions)
   var sql = "$select${whereExpr(converted)} $suffix"
@@ -79,7 +79,7 @@ inline fun <reified R> DB.query(@Language("SQL") select: String, where: Where, @
 inline fun <reified R> DB.query(@Language("SQL") select: String, vararg where: ColValue?, @Language("SQL", prefix = selectFromTable) suffix: String = ""): List<R> =
   query(select, *where, suffix = suffix) { create() }
 
-fun DB.count(@Language("SQL", prefix = selectFrom) table: String, where: Where = emptyList()) = query("select count(*) from ${q(table)}", where) { getLong(1) }.first()
+fun DB.count(@Language("SQL", prefix = selectFrom) table: String, where: Where = []) = query("select count(*) from ${q(table)}", where) { getLong(1) }.first()
 
 internal inline fun <R> ResultSet.process(consumer: (R) -> Unit = {}, mapper: Mapper<R>) {
   while (next()) consumer(mapper())
@@ -89,13 +89,13 @@ internal inline fun <R> ResultSet.process(consumer: (R) -> Unit = {}, mapper: Ma
 fun DB.exec(@Language("SQL") expr: String, vararg values: Any?): Int = exec(expr, values.asList())
 
 @IgnorableReturnValue
-fun DB.exec(@Language("SQL") expr: String, values: Iterable<Any?> = emptyList(), keys: Int = NO_GENERATED_KEYS, callback: (Statement.() -> Unit)? = null): Int =
-  execBatch(expr, listOf(values), keys, callback).first()
+fun DB.exec(@Language("SQL") expr: String, values: Iterable<Any?> = [], keys: Int = NO_GENERATED_KEYS, callback: (Statement.() -> Unit)? = null): Int =
+  execBatch(expr, [values], keys, callback).first()
 
 @IgnorableReturnValue
 fun DB.execBatch(@Language("SQL") expr: String, values: Iterable<Iterable<Any?>>, keys: Int = NO_GENERATED_KEYS, callback: (Statement.() -> Unit)? = null): IntArray {
   val i = values.iterator()
-  if (!i.hasNext()) return intArrayOf()
+  if (!i.hasNext()) return []
   return withStatement(expr, keys) {
     var count = 0
     while (i.hasNext()) {
@@ -168,11 +168,11 @@ private fun <R, C: MutableCollection<R>> ResultSet.mapCallResult(into: C, mapper
 // TODO: add insert with mapper that returns the generated keys
 @IgnorableReturnValue
 fun DB.insert(@Language("SQL", prefix = selectFrom) table: String, values: ValueMap, suffix: String = "") =
-  insertBatch(table, listOf(values), suffix).first()
+  insertBatch(table, [values], suffix).first()
 
 @IgnorableReturnValue
 fun DB.insertBatch(@Language("SQL", prefix = selectFrom) table: String, values: Iterable<ValueMap>, suffix: String = ""): IntArray {
-  val first = values.firstOrNull() ?: return intArrayOf()
+  val first = values.firstOrNull() ?: return []
   val hasGeneratedKeys = first.values.any { it is GeneratedKey<*> }
   val keysToSet = if (hasGeneratedKeys) first.filterValues { it !is GeneratedKey<*> } else first
   val valuesToSet = values.map { setValues(if (hasGeneratedKeys) it.filterValues { v -> v !is GeneratedKey<*> } else it) }
@@ -182,17 +182,17 @@ fun DB.insertBatch(@Language("SQL", prefix = selectFrom) table: String, values: 
 }
 
 @Deprecated("Specify uniqueFields as a Set", replaceWith = ReplaceWith("upsert(table, values, setOf(uniqueFields), where, skipUpdateFields)"))
-inline fun DB.upsert(@Language("SQL", prefix = selectFrom) table: String, values: ValueMap, uniqueFields: String, where: Where = emptyList(), skipUpdateFields: Set<String> = setOf(uniqueFields)): Int =
+inline fun DB.upsert(@Language("SQL", prefix = selectFrom) table: String, values: ValueMap, uniqueFields: String, where: Where = [], skipUpdateFields: Set<String> = [uniqueFields]): Int =
   upsert(table, values, uniqueFields.split(',').mapTo(mutableSetOf()) { it.trim() }, where, skipUpdateFields)
 
 @IgnorableReturnValue
-fun DB.upsert(@Language("SQL", prefix = selectFrom) table: String, values: ValueMap, uniqueFields: Set<String> = setOf("id"), where: Where = emptyList(), skipUpdateFields: Set<String> = uniqueFields): Int =
-  upsertBatch(table, listOf(values), uniqueFields, where, skipUpdateFields).first()
+fun DB.upsert(@Language("SQL", prefix = selectFrom) table: String, values: ValueMap, uniqueFields: Set<String> = ["id"], where: Where = [], skipUpdateFields: Set<String> = uniqueFields): Int =
+  upsertBatch(table, [values], uniqueFields, where, skipUpdateFields).first()
 
 @IgnorableReturnValue
-fun DB.upsertBatch(@Language("SQL", prefix = selectFrom) table: String, values: Iterable<ValueMap>, uniqueFields: Set<String> = setOf("id"), where: Where = emptyList(), skipUpdateFields: Set<String> = uniqueFields): IntArray {
+fun DB.upsertBatch(@Language("SQL", prefix = selectFrom) table: String, values: Iterable<ValueMap>, uniqueFields: Set<String> = ["id"], where: Where = [], skipUpdateFields: Set<String> = uniqueFields): IntArray {
   val where = whereConvert(where.map { (k, v) -> "${q(table)}.${q(name(k))}" to v })
-  val first = values.firstOrNull() ?: return intArrayOf()
+  val first = values.firstOrNull() ?: return []
   val updateExpr = first.keys.map { name(it) }.filter { it !in skipUpdateFields }
                    .joinToString { k -> q(k).let { "$it=excluded.$it" } }
   val whereValues = whereValues(where)

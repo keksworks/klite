@@ -73,7 +73,7 @@ operator fun URI.plus(params: Map<String, Any?>) = plus((if (rawQuery == null) "
 
 @Suppress("UNCHECKED_CAST")
 fun <T> Any?.asList(): List<T> = when (this) {
-  null -> emptyList()
+  null -> []
   is List<*> -> this as List<T>
-  else -> listOf(this as T)
+  else -> [this as T]
 }
