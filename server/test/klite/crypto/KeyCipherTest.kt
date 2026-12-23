@@ -17,6 +17,6 @@ class KeyCipherTest {
     expect(enc1).notToEqual(enc2)
     expect(keyCipher.decrypt(enc1)).toEqual("Hello")
     expect(keyCipher.decrypt(enc2)).toEqual("Hello")
-    expect { keyCipher.decrypt("1" + enc2.substring(1)) }.toThrow<AEADBadTagException>()
+    expect { keyCipher.decrypt(enc1.take(16) + enc2.drop(16)) }.toThrow<AEADBadTagException>()
   }
 }
