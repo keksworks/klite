@@ -34,7 +34,7 @@ class ImapEmailReaderTest {
   init {
     every { session.store } returns store
     every { store.getFolder(any<String>()) } returns folder
-    every { folder.search(any()) } returns emptyArray()
+    every { folder.search(any()) } returns []
   }
 
   @Test fun `can be created with default config`() {
@@ -123,7 +123,7 @@ class ImapEmailReaderTest {
 
   @Test fun `parses reply-to recipients`() {
     val email = message {
-      setReplyTo(arrayOf(InternetAddress("reply@example.com", "Reply")))
+      setReplyTo([InternetAddress("reply@example.com", "Reply")])
     }.toEmailMessage()
 
     expect(email.replyTo).toEqual(Named(Email("reply@example.com"), "Reply"))
@@ -158,7 +158,7 @@ class ImapEmailReaderTest {
     }.toEmailMessage()
 
     expect(email.headers("x-CUSTOM")).toContainExactly("value")
-    expect(email.headers("Received").toSet()).toEqual(setOf("first", "second"))
+    expect(email.headers("Received").toSet()).toEqual(["first", "second"])
     expect(email.id).toEqual(email.headers("message-id").single())
   }
 
@@ -171,7 +171,7 @@ class ImapEmailReaderTest {
 
   @Test fun `fetchUnseen does not mark messages as read`() {
     val message = spyk(message())
-    every { folder.search(any()) } returns arrayOf(message)
+    every { folder.search(any()) } returns [message]
     val emails = reader.fetch()
     expect(emails.size).toEqual(1)
     expect(emails.first().subject).toEqual("Subject")
@@ -180,7 +180,7 @@ class ImapEmailReaderTest {
 
   @Test fun `processUnseen marks messages as read after handler`() {
     val message = spyk(message())
-    every { folder.search(any()) } returns arrayOf(message)
+    every { folder.search(any()) } returns [message]
     val processed = mutableListOf<String?>()
     reader.process { processed += it.subject }
     expect(processed).toContainExactly("Subject")
@@ -189,7 +189,7 @@ class ImapEmailReaderTest {
 
   @Test fun `processUnseen keeps unread if handler fails`() {
     val message = spyk(message())
-    every { folder.search(any()) } returns arrayOf(message)
+    every { folder.search(any()) } returns [message]
     expect(runCatching { reader.process { error("boom") } }.isFailure).toEqual(true)
     verify(exactly = 0) { message.setFlag(Flags.Flag.SEEN, true) }
   }
@@ -200,7 +200,7 @@ class ImapEmailReaderTest {
 
   @Test fun `processAndDelete deletes messages that were processed`() {
     val message = spyk(message())
-    every { folder.search(any()) } returns arrayOf(message)
+    every { folder.search(any()) } returns [message]
     val processed = mutableListOf<String?>()
     reader.processAndDelete { processed += it.subject }
     expect(processed).toContainExactly("Subject")
@@ -211,7 +211,7 @@ class ImapEmailReaderTest {
 
   @Test fun `processAndDelete keeps messages if handler fails`() {
     val message = spyk(message())
-    every { folder.search(any()) } returns arrayOf(message)
+    every { folder.search(any()) } returns [message]
     expect(runCatching { reader.processAndDelete { error("boom") } }.isFailure).toEqual(true)
     verify(exactly = 0) { message.setFlag(DELETED, true) }
     verify(exactly = 0) { folder.expunge() }
@@ -224,7 +224,7 @@ class ImapEmailReaderTest {
     every { folder.store } returns store
     every { store.getFolder("Archive") } returns archive
     every { archive.exists() } returns false
-    every { folder.search(any()) } returns arrayOf(message)
+    every { folder.search(any()) } returns [message]
     reader.processAndMove("Archive") { }
     verify { archive.create(HOLDS_MESSAGES) }
     verify { folder.copyMessages(match { it.single() === message }, archive) }
@@ -239,7 +239,7 @@ class ImapEmailReaderTest {
     every { folder.store } returns store
     every { store.getFolder("Archive") } returns archive
     every { archive.exists() } returns true
-    every { folder.search(any()) } returns arrayOf(message)
+    every { folder.search(any()) } returns [message]
     reader.processAndMove("Archive") { }
     verify(exactly = 0) { archive.create(any()) }
     verify { folder.copyMessages(any(), archive) }
@@ -254,7 +254,7 @@ class ImapEmailReaderTest {
     every { folder.store } returns store
     every { store.getFolder("Archive") } returns archive
     every { archive.exists() } returns true
-    every { folder.search(any()) } returns arrayOf(first, second)
+    every { folder.search(any()) } returns [first, second]
     reader.processAndMove("Archive") { }
     verify(exactly = 1) { archive.exists() }
     verify(exactly = 2) { folder.copyMessages(any(), archive) }
@@ -274,8 +274,8 @@ class ImapEmailReaderTest {
     val newFolder = mockk<Folder>(relaxed = true)
     every { store.isConnected } returns false
     every { newStore.getFolder(any<String>()) } returns newFolder
-    every { newFolder.search(any()) } returns emptyArray()
-    every { session.store } returnsMany listOf(store, newStore)
+    every { newFolder.search(any()) } returns []
+    every { session.store } returnsMany [store, newStore]
 
     reader.fetch()
     reader.fetch()
@@ -290,12 +290,12 @@ class ImapEmailReaderTest {
     val newFolder = mockk<Folder>(relaxed = true)
     every { store.isConnected } returns false
     every { newStore.getFolder(any<String>()) } returns newFolder
-    every { newFolder.search(any()) } returns emptyArray()
-    val stores = ArrayDeque(listOf(store, newStore))
+    every { newFolder.search(any()) } returns []
+    val stores = ArrayDeque([store, newStore])
     every { session.store } answers { stores.removeFirst() }
     every { folder.open(any()) } throws MessagingException("* BYE JavaMail Exception: Session expired")
 
-    expect(reader.fetch()).toEqual(emptyList())
+    expect(reader.fetch()).toEqual([])
 
     verify(exactly = 1) { newStore.connect() }
     verify { newFolder.open(Folder.READ_ONLY) }
@@ -313,7 +313,7 @@ class ImapEmailReaderTest {
 
   @Test fun `does not retry when the handler fails`() {
     val message = spyk(message())
-    every { folder.search(any()) } returns arrayOf(message)
+    every { folder.search(any()) } returns [message]
     every { store.isConnected } returns true
     val processed = mutableListOf<String?>()
 

@@ -68,7 +68,7 @@ class ServerTest {
     server.onStop { events += "onStop" }
     server.start(gracefulStopDelaySec = -1)
     server.stop(0)
-    expect(events).toEqual(mutableListOf("beforeStop", "onStop"))
+    expect(events).toEqual(["beforeStop", "onStop"])
   }
 }
 

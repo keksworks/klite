@@ -26,7 +26,7 @@ class PostgresExtensionsTest: DBTest() {
   @Test fun `postgres notify and listen`() = runTest {
     val channel = Channel<String>(UNLIMITED)
     val reader = thread {
-      db.consumeNotifications(setOf("hello"), 500.milliseconds) {
+      db.consumeNotifications(["hello"], 500.milliseconds) {
         channel.trySend(it.parameter)
       }
     }

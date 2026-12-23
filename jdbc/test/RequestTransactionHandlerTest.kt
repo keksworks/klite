@@ -16,7 +16,7 @@ import javax.sql.DataSource
 class RequestTransactionHandlerTest {
   val db = mockk<DataSource>(relaxed = true)
   val exchange = mockk<HttpExchange>(relaxed = true) {
-    every { route.annotations } returns emptyList()
+    every { route.annotations } returns []
   }
   val txHandler = RequestTransactionHandler()
 

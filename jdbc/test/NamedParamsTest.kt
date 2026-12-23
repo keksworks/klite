@@ -10,7 +10,7 @@ class NamedParamsTest {
   @Test fun `replaces named parameters in order`() {
     val (sql, values) = resolveNamedParams("select * from t where a = :a and b = :b or a = :a", mapOf("a" to 1, "b" to "x"))
     expect(sql).toEqual("select * from t where a = ? and b = ? or a = ?")
-    expect(values).toEqual(listOf<Any?>(1, "x", 1))
+    expect(values).toEqual([1, "x", 1])
   }
 
   @Test fun `leaves colons in strings, quoted identifiers, comments and casts`() {
@@ -23,19 +23,19 @@ class NamedParamsTest {
       """select ':a', "x:a", a::text, $$ :a $$, ${'$'}tag${'$'} :a ${'$'}tag${'$'} from t -- :a
         |where b = ? /* :a */ and c::int = ?""".trimMargin()
     )
-    expect(values).toEqual(listOf<Any?>(2, 2))
+    expect(values).toEqual([2, 2])
   }
 
   @Test fun `interleaves positional and named parameters`() {
-    val (sql, values) = resolveNamedParams("select * from t where a = ? and b = :b and c = ?", mapOf("b" to 2), listOf(1, 3))
+    val (sql, values) = resolveNamedParams("select * from t where a = ? and b = :b and c = ?", mapOf("b" to 2), [1, 3])
     expect(sql).toEqual("select * from t where a = ? and b = ? and c = ?")
-    expect(values).toEqual(listOf<Any?>(1, 2, 3))
+    expect(values).toEqual([1, 2, 3])
   }
 
   @Test fun `binds null named parameter`() {
     val (sql, values) = resolveNamedParams("select * from t where a = :a", mapOf("a" to null))
     expect(sql).toEqual("select * from t where a = ?")
-    expect(values).toEqual(listOf<Any?>(null))
+    expect(values).toEqual([null])
   }
 
   @Test fun `fails on missing named parameter`() {
@@ -46,6 +46,6 @@ class NamedParamsTest {
   @Test fun `splits named parameters from conditions`() {
     val (named, conditions) = listOf<ColValue>("a" to 1, ":b" to 2, ":c" to null).splitNamedParams()
     expect(named).toEqual(mapOf("b" to 2, "c" to null))
-    expect(conditions).toEqual(listOf<ColValue>("a" to 1))
+    expect(conditions).toEqual(["a" to 1])
   }
 }

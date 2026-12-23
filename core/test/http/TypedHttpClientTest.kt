@@ -48,7 +48,7 @@ class TypedHttpClientTest {
 
   @Test fun `SSE stream end marker is skipped`() {
     RespondingServer(StatusCode.OK, responseBody = "data: hello\n\ndata: [DONE]\n\n").use { server ->
-      expect(server.client.getSSE<String>("/").toList()).toEqual(listOf("hello"))
+      expect(server.client.getSSE<String>("/").toList()).toEqual(["hello"])
     }
   }
 }

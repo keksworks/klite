@@ -46,13 +46,13 @@ class JsonRendererTest {
   @Test fun `full value classes`() {
     expect(mapper.render(Point(1, 2))).toEqual("""{"x":1,"y":2}""")
     expect(mapper.render(Label("a"))).toEqual("""{"text":"a"}""")
-    expect(mapper.render(Marker(Point(1, 2), Label("a"), listOf(Point(3))))).toEqual("""{"point":{"x":1,"y":2},"label":{"text":"a"},"path":[{"x":3,"y":0}]}""")
-    expect(mapper.render(listOf(Response.Found("a"), Response.Unknown))).toEqual("""[{"type":"Found","name":"a"},{"type":"Unknown"}]""")
+    expect(mapper.render(Marker(Point(1, 2), Label("a"), [Point(3)]))).toEqual("""{"point":{"x":1,"y":2},"label":{"text":"a"},"path":[{"x":3,"y":0}]}""")
+    expect(mapper.render([Response.Found("a"), Response.Unknown])).toEqual("""[{"type":"Found","name":"a"},{"type":"Unknown"}]""")
   }
 
   @Test fun array() {
     expect(mapper.render(emptyList<Any>())).toEqual("[]")
-    expect(mapper.render(listOf("a", 1, 3))).toEqual("[\"a\",1,3]")
+    expect(mapper.render(["a", 1, 3])).toEqual("[\"a\",1,3]")
     expect(mapper.render(arrayOf(1, null))).toEqual("[1,null]")
   }
 
@@ -74,13 +74,13 @@ class JsonRendererTest {
   }
 
   @Test fun classes() {
-    val o = Hello("", uuid, LocalDate.parse("2022-10-21"), Instant.parse("2022-10-21T10:55:00Z"), Nested(567.toBigDecimal()), listOf(Nested(), Nested()))
+    val o = Hello("", uuid, LocalDate.parse("2022-10-21"), Instant.parse("2022-10-21T10:55:00Z"), Nested(567.toBigDecimal()), [Nested(), Nested()])
     expect(mapper.render(o)).toEqual(/*language=JSON*/ """{"hellou":"","id":"b8ca58ec-ab15-11ed-93cc-8fdb43988a14","date":"2022-10-21","instant":"2022-10-21T10:55:00Z","nested":{"x":567,"y":123},"array":[{"x":0,"y":123},{"x":0,"y":123}],"map":{},"readOnly":true,"isBoolean":true,"computed":1}""")
     expect(mapper.render(o.toJsonValues())).toEqual(mapper.render(o))
   }
 
   @Test fun fieldsOnly() {
-    val o = Hello("", uuid, LocalDate.parse("2022-10-21"), Instant.parse("2022-10-21T10:55:00Z"), Nested(567.toBigDecimal()), listOf(Nested(), Nested()))
+    val o = Hello("", uuid, LocalDate.parse("2022-10-21"), Instant.parse("2022-10-21T10:55:00Z"), Nested(567.toBigDecimal()), [Nested(), Nested()])
     expect(JsonMapper(fieldsOnly = true).render(o)).toEqual(/*language=JSON*/ """{"hellou":"","id":"b8ca58ec-ab15-11ed-93cc-8fdb43988a14","date":"2022-10-21","instant":"2022-10-21T10:55:00Z","nested":{"x":567,"y":123},"array":[{"x":0,"y":123},{"x":0,"y":123}],"map":{},"readOnly":true,"isBoolean":true}""")
   }
 
@@ -111,7 +111,7 @@ class JsonRendererTest {
     })
     expect(mapper.render(Nested(1.toBigDecimal()))).toEqual("""{"x":"converted","y":123}""")
     expect(mapper.render(mapOf("x" to 1, "otherX" to 2))).toEqual("""{"x":"converted","otherX":2}""")
-    expect(mapper.render(listOf(Nested(), Nested()))).toEqual("""[{"x":"converted","y":123},{"x":"converted","y":123}]""")
+    expect(mapper.render([Nested(), Nested()])).toEqual("""[{"x":"converted","y":123},{"x":"converted","y":123}]""")
   }
 
   @Test fun `fast writer`() {
@@ -136,7 +136,7 @@ class JsonRendererTest {
   }
 
   @Test fun `sealed class array rendering`() {
-    val shapes: List<Shape> = listOf(Shape.Circle(5.0), Shape.Rect(10, 20))
+    val shapes: List<Shape> = [Shape.Circle(5.0), Shape.Rect(10, 20)]
     expect(mapper.render(shapes)).toEqual("""[{"type":"Circle","radius":5.0},{"type":"Rect","width":10,"height":20}]""")
   }
 

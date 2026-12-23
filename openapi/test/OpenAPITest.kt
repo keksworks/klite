@@ -55,13 +55,13 @@ class OpenAPITest {
   }
 
   @Test fun `route classes to tags`() {
-    expect(toTags(listOf(Route(GET, "/hello".toRegex(), handler = FunHandler(this, OpenAPITest::toString)))))
+    expect(toTags([Route(GET, "/hello".toRegex(), handler = FunHandler(this, OpenAPITest::toString))]))
       .toContainExactly(mapOf("name" to "OpenAPITest"))
   }
 
   @Test fun `route classes to tags with Tag annotation`() {
     @Tag(name = "my-tag", description = "My description") class MyRoutes {}
-    expect(toTags(listOf(Route(GET, "/hello".toRegex(), handler = FunHandler(MyRoutes(), MyRoutes::toString)))))
+    expect(toTags([Route(GET, "/hello".toRegex(), handler = FunHandler(MyRoutes(), MyRoutes::toString))]))
       .toContainExactly(mapOf("name" to "my-tag", "description" to "My description"))
   }
 
@@ -71,11 +71,11 @@ class OpenAPITest {
     }
     expect(toOperation(Route(POST, "/x".toRegex(), handler = FunHandler(MyRoutes(), MyRoutes::saveUser)))).toEqual("post" to mapOf(
       "operationId" to "MyRoutes.saveUser",
-      "tags" to listOf("MyRoutes"),
-      "parameters" to listOf(
+      "tags" to ["MyRoutes"],
+      "parameters" to [
         mapOf("name" to "userId", "required" to true, "in" to PATH, "schema" to mapOf("type" to "string", "format" to "uuid")),
         mapOf("name" to "force", "required" to false, "in" to QUERY, "schema" to mapOf("type" to "boolean"))
-      ),
+      ],
       "requestBody" to null,
       "responses" to mapOf(OK to mapOf("description" to "OK", "content" to mapOf(MimeTypes.json to mapOf("schema" to mapOf("type" to "null"))))),
       "security" to null
@@ -99,10 +99,10 @@ class OpenAPITest {
     }
     expect(toOperation(Route(POST, "/x".toRegex(), handler = FunHandler(MyRoutes(), MyRoutes::saveUser)))).toEqual("post" to mapOf(
       "operationId" to "MyRoutes.saveUser",
-      "tags" to listOf("MyRoutes"),
-      "parameters" to listOf(
+      "tags" to ["MyRoutes"],
+      "parameters" to [
         mapOf("name" to "userId", "required" to true, "in" to PATH, "schema" to mapOf("type" to "string", "format" to "uuid"))
-      ),
+      ],
       "requestBody" to mapOf("content" to userSchema(), "required" to true),
       "responses" to mapOf(NoContent to mapOf("description" to "No content")),
       "security" to null
@@ -119,7 +119,7 @@ class OpenAPITest {
     }
     expect(toOperation(Route(POST, "/x".toRegex(), handler = FunHandler(MyRoutes(), MyRoutes::saveUser), annotations = MyRoutes::saveUser.annotations))).toEqual("post" to mapOf(
       "operationId" to "MyRoutes.saveUser",
-      "tags" to listOf("MyRoutes"),
+      "tags" to ["MyRoutes"],
       "parameters" to emptyList<Any>(),
       "requestBody" to mapOf("description" to "Application and applicant", "required" to true, "content" to userSchema()),
       "responses" to mapOf(
@@ -127,7 +127,7 @@ class OpenAPITest {
         BadRequest to mapOf("description" to "Very bad request"),
         Unauthorized to mapOf("description" to "Unauthorized"),
       ),
-      "security" to listOf(mapOf("MySecurity" to emptyList<String>()))
+      "security" to [mapOf("MySecurity" to emptyList<String>())]
     ))
   }
 
@@ -152,8 +152,8 @@ class OpenAPITest {
     ) {}
     expect(toOperation(route)).toEqual("post" to mapOf(
       "operationId" to "opId",
-      "tags" to listOf("my-tag"),
-      "parameters" to listOf(mapOf("name" to "param", "in" to QUERY, "description" to "description")),
+      "tags" to ["my-tag"],
+      "parameters" to [mapOf("name" to "param", "in" to QUERY, "description" to "description")],
       "requestBody" to null,
       "responses" to mapOf(Found to mapOf("description" to "desc")),
       "summary" to "summary",

@@ -22,7 +22,7 @@ class ValuesTest {
       every { getObject("list") } returns mockk<java.sql.Array> { every { array } returns arrayOf(4, 5)}
       every { getObject("colName") } returns "colValue"
     }
-    expect(rs.create<SomeData>()).toEqual(SomeData("Hello", 42, list = listOf(4, 5), propName = "colValue"))
+    expect(rs.create<SomeData>()).toEqual(SomeData("Hello", 42, list = [4, 5], propName = "colValue"))
   }
 
   @Test fun `create with some values provided`() {
@@ -37,7 +37,7 @@ class ValuesTest {
       every { getString("tags") } returns """["a","b"]"""
       every { getString("meta") } returns """{"key":"value"}"""
     }
-    expect(rs.create<JsonData>()).toEqual(JsonData(listOf("a", "b"), mapOf("key" to "value")))
+    expect(rs.create<JsonData>()).toEqual(JsonData(["a", "b"], mapOf("key" to "value")))
   }
 
   data class SomeData(

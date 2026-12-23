@@ -21,11 +21,11 @@ class SqlExprTest {
   }
 
   @Test fun orExpr() {
-    val or = orExpr("column" to null, "column" to listOf(1, 2, 3), null)
+    val or = orExpr("column" to null, "column" to [1, 2, 3], null)
     expect(or.expr(pgDb, "")).toEqual("(\"column\" is null or \"column\" = any(?))")
-    expect(or.values(pgDb).toList()).toEqual(listOf<Any?>(listOf(1, 2, 3)))
+    expect(or.values(pgDb).toList()).toEqual([[1, 2, 3]])
     expect(or.expr(otherDb, "")).toEqual("(\"column\" is null or \"column\" in (?, ?, ?))")
-    expect(or.values(otherDb).toList()).toEqual(listOf<Any?>(1, 2, 3))
+    expect(or.values(otherDb).toList()).toEqual([1, 2, 3])
   }
 
   @Test fun inOperators() {
@@ -37,17 +37,17 @@ class SqlExprTest {
 
   @Test fun emptyInOperators() {
     expect(In(emptyList<Long>()).expr(pgDb, "column")).toEqual("\"column\" = any(?)")
-    expect(In(emptyList<Long>()).values(pgDb).toList()).toEqual(listOf(emptyList<Long>()))
+    expect(In(emptyList<Long>()).values(pgDb).toList()).toEqual([emptyList<Long>()])
     expect(NotIn(emptyList<Long>()).expr(pgDb, "column")).toEqual("\"column\" <> all(?)")
-    expect(NotIn(emptyList<Long>()).values(pgDb).toList()).toEqual(listOf(emptyList<Long>()))
+    expect(NotIn(emptyList<Long>()).values(pgDb).toList()).toEqual([emptyList<Long>()])
   }
 
   @Test fun expressionValuesBindingStrategy() {
-    val and = andExpr("column" to Between(1, 2), "array" to listOf(3, 4))
+    val and = andExpr("column" to Between(1, 2), "array" to [3, 4])
     expect(and.expr(pgDb, "")).toEqual("(\"column\" between ? and ? and array = any(?))")
-    expect(and.values(pgDb).toList()).toEqual(listOf<Any?>(1, 2, listOf(3, 4)))
+    expect(and.values(pgDb).toList()).toEqual([1, 2, [3, 4]])
     expect(and.expr(otherDb, "")).toEqual("(\"column\" between ? and ? and array in (?, ?))")
-    expect(and.values(otherDb).toList()).toEqual(listOf<Any?>(1, 2, 3, 4))
+    expect(and.values(otherDb).toList()).toEqual([1, 2, 3, 4])
   }
 
   @Test fun SqlComputed() {

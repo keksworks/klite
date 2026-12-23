@@ -30,7 +30,7 @@ class CorsHandlerTest {
   }
 
   @Test fun `allow credentials only with explicit origins`() {
-    val cors = CorsHandler(allowedOrigins = setOf("my.origin"))
+    val cors = CorsHandler(allowedOrigins = ["my.origin"])
     every { exchange.header("Origin") } returns "my.origin"
     runBlocking { cors.before(exchange) }
     verify {
@@ -40,7 +40,7 @@ class CorsHandlerTest {
   }
 
   @Test fun `allow only specific origin`() {
-    val cors = CorsHandler(allowedOrigins = setOf("my.origin"))
+    val cors = CorsHandler(allowedOrigins = ["my.origin"])
     every { exchange.header("Origin") } returns "my.origin"
     runBlocking { cors.before(exchange) }
     verify { exchange.header("Access-Control-Allow-Origin", "my.origin") }

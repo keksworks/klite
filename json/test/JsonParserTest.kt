@@ -20,12 +20,12 @@ class JsonParserTest {
 
   @Test fun parse() {
     expect(mapper.parse<JsonNode>("""  {  "hello" : "world","blah": 123, "xxx": true, "zzz" : null, "nested":{"a":[],"c":{}}, "array": [1,-2,3.14, 1e20, 1e-10]}""")).toEqual(
-      mapOf("hello" to "world", "blah" to 123, "xxx" to true, "zzz" to null, "nested" to mapOf("a" to emptyList<Any>(), "c" to emptyMap<String, Any>()), "array" to listOf(1, -2, 3.14, 1e20, 1e-10)))
+      mapOf("hello" to "world", "blah" to 123, "xxx" to true, "zzz" to null, "nested" to mapOf("a" to emptyList<Any>(), "c" to emptyMap<String, Any>()), "array" to [1, -2, 3.14, 1e20, 1e-10]))
   }
 
   @Test fun array() {
-    expect(mapper.parse<List<Int>>(" [1,\n2,3]\n")).toEqual(listOf(1, 2, 3))
-    expect(mapper.parse<Set<Int>>(" [1,\n2,3]\n")).toEqual(setOf(1, 2, 3))
+    expect(mapper.parse<List<Int>>(" [1,\n2,3]\n")).toEqual([1, 2, 3])
+    expect(mapper.parse<Set<Int>>(" [1,\n2,3]\n")).toEqual([1, 2, 3])
   }
 
   @Test fun `consume array`() {
@@ -77,20 +77,20 @@ class JsonParserTest {
       "nested": {"x": 567}, "array": [{}, {"x": 2}], "map": {"2022-10-21": {"y": 1}},"ignore": false, "readOnly":  false, "isBoolean" : false}
     """)).toEqual(
       Hello("x", "b8ca58ec-ab15-11ed-93cc-8fdb43988a14".uuid, LocalDate.parse("2022-10-21"), Instant.parse("2022-10-21T10:55:00Z"), Nested(567.toBigDecimal()),
-        listOf(Nested(), Nested(x = 2.toBigDecimal())), mapOf(LocalDate.parse("2022-10-21") to Nested(y = 1)), isBoolean = false))
+        [Nested(), Nested(x = 2.toBigDecimal())], mapOf(LocalDate.parse("2022-10-21") to Nested(y = 1)), isBoolean = false))
   }
 
   @Test fun `full value classes`() {
     expect(mapper.parse<Point>("""{"x":1}""")).toEqual(Point(1))
-    expect(mapper.parse<Marker>("""{"point":{"x":1,"y":2},"label":{"text":"a"},"path":[{"x":3}]}""")).toEqual(Marker(Point(1, 2), Label("a"), listOf(Point(3))))
-    expect(mapper.parse<List<Response>>("""[{"type":"Found","name":"a"},{"type":"Unknown"}]""")).toEqual(listOf(Response.Found("a"), Response.Unknown))
+    expect(mapper.parse<Marker>("""{"point":{"x":1,"y":2},"label":{"text":"a"},"path":[{"x":3}]}""")).toEqual(Marker(Point(1, 2), Label("a"), [Point(3)]))
+    expect(mapper.parse<List<Response>>("""[{"type":"Found","name":"a"},{"type":"Unknown"}]""")).toEqual([Response.Found("a"), Response.Unknown])
     expect(mapper.parse<Interval.Days>("""{"start":1,"end":2}""")).toEqual(Interval.Days(1, 2))
     expect { mapper.parse<Interval.Days>("""{"start":2,"end":1}""") }.toThrow<IllegalArgumentException>().messageToContain("start should be before end")
   }
 
   @Test fun `parse type parameter passed to parameter type`() {
     expect(mapper.parse<DataResponse<Nested>>("""{"data":{"x": 3}}""")).toEqual(DataResponse(Nested(3.toBigDecimal())))
-    expect(mapper.parse<TypedData<Nested>>("""{"list": [{"x": 1}, {}], "map": {"k": {"x": 2}}}""")).toEqual(TypedData(listOf(Nested(ONE), Nested()), mapOf("k" to Nested(2.toBigDecimal()))))
+    expect(mapper.parse<TypedData<Nested>>("""{"list": [{"x": 1}, {}], "map": {"k": {"x": 2}}}""")).toEqual(TypedData([Nested(ONE), Nested()], mapOf("k" to Nested(2.toBigDecimal()))))
   }
 
   @Test fun trimToNull() {
@@ -151,7 +151,7 @@ class JsonParserTest {
   @Test fun `sealed class array`() {
     val json = """[{"type": "Circle", "radius": 5.0}, {"type": "Rect", "width": 10, "height": 20}]"""
     val result = mapper.parse<List<Shape>>(json)
-    expect(result).toEqual(listOf(Shape.Circle(5.0), Shape.Rect(10, 20)))
+    expect(result).toEqual([Shape.Circle(5.0), Shape.Rect(10, 20)])
   }
 
   @Test fun `sealed class with explicit subtypes`() {

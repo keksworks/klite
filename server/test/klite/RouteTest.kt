@@ -16,7 +16,7 @@ class RouteTest {
     val route = Route(GET, "".toRegex()) {}
     expect(route.findAnnotation<Public>()).toEqual(null)
 
-    val annotated = Route(GET, "".toRegex(), listOf(Public())) {}
+    val annotated = Route(GET, "".toRegex(), [Public()]) {}
     expect(annotated.findAnnotation<Public>()).notToEqualNull()
   }
 
@@ -31,13 +31,13 @@ class RouteTest {
   }
 
   @Test fun `string route remembers its original path`() {
-    val router = Router("/api", mockk(), PathParamRegexer(), emptyList(), emptyList(), emptyList())
+    val router = Router("/api", mockk(), PathParamRegexer(), [], [], [])
 
     expect(router.get("/users/:id") {}.path).toEqual("/users/:id")
   }
 
   @Test fun `metrics use original path syntax`() {
-    val router = Router("", mockk(), PathParamRegexer(), emptyList(), emptyList(), emptyList())
+    val router = Router("", mockk(), PathParamRegexer(), [], [], [])
     val route = router.get("/users/:id") {}
     val exchange = mockk<HttpExchange> {
       every { method } returns GET
@@ -51,7 +51,7 @@ class RouteTest {
   }
 
   @Test fun `static and regex routes`() {
-    val router = Router("/api", mockk(), PathParamRegexer(), emptyList(), emptyList(), emptyList())
+    val router = Router("/api", mockk(), PathParamRegexer(), [], [], [])
     val static = router.get("/v1") {}
     val escaped = router.get("/v\\d".toRegex()) {}
     expect(router.route(exchange("/api/v1"))?.first).toEqual(static)

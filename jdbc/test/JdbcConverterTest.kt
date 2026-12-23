@@ -43,27 +43,27 @@ class JdbcConverterTest {
 
   @Test fun `to array of varchar`() {
     val conn = mockk<Connection>(relaxed = true)
-    expect(JdbcConverter.to(listOf("hello"), conn)).toBeAnInstanceOf<java.sql.Array>()
-    verify { conn.createArrayOf("varchar", arrayOf("hello")) }
+    expect(JdbcConverter.to(["hello"], conn)).toBeAnInstanceOf<java.sql.Array>()
+    verify { conn.createArrayOf("varchar", ["hello"]) }
 
     expect(JdbcConverter.to(setOf("set"), conn)).toBeAnInstanceOf<java.sql.Array>()
-    verify { conn.createArrayOf("varchar", arrayOf("set")) }
+    verify { conn.createArrayOf("varchar", ["set"]) }
 
     expect(JdbcConverter.to(arrayOf("a1", "a2"), conn)).toBeAnInstanceOf<java.sql.Array>()
-    verify { conn.createArrayOf("varchar", arrayOf("a1", "a2")) }
+    verify { conn.createArrayOf("varchar", ["a1", "a2"]) }
   }
 
   @Test fun `to array of uuid`() {
     val conn = mockk<Connection>(relaxed = true)
     val uuid = randomUUID()
-    expect(JdbcConverter.to(listOf(uuid, uuid), conn)).toBeAnInstanceOf<java.sql.Array>()
-    verify { conn.createArrayOf("uuid", arrayOf(uuid, uuid)) }
+    expect(JdbcConverter.to([uuid, uuid], conn)).toBeAnInstanceOf<java.sql.Array>()
+    verify { conn.createArrayOf("uuid", [uuid, uuid]) }
   }
 
   @Test fun `to array of BigDecimal`() {
     val conn = mockk<Connection>(relaxed = true)
-    expect(JdbcConverter.to(listOf(ONE, TEN), conn)).toBeAnInstanceOf<java.sql.Array>()
-    verify { conn.createArrayOf("numeric", arrayOf(ONE, TEN)) }
+    expect(JdbcConverter.to([ONE, TEN], conn)).toBeAnInstanceOf<java.sql.Array>()
+    verify { conn.createArrayOf("numeric", [ONE, TEN]) }
   }
 
   @Test fun `from array of BigDecimal`() {
@@ -72,13 +72,13 @@ class JdbcConverterTest {
     }
     expect(JdbcConverter.from(array, typeOf<Array<BigDecimal>>())).toEqual(array.array)
     expect(JdbcConverter.from(array, typeOf<Set<BigDecimal>>())).toEqual(setOf(ONE, TEN))
-    expect(JdbcConverter.from(array, typeOf<List<Decimal>>())).toEqual(listOf(1.d, 10.d))
+    expect(JdbcConverter.from(array, typeOf<List<Decimal>>())).toEqual([1.d, 10.d])
   }
 
   @Test fun `to array of convertible types`() {
     val conn = mockk<Connection>(relaxed = true)
-    expect(JdbcConverter.to(listOf(OCTOBER, Year.of(2024)), conn)).toBeAnInstanceOf<java.sql.Array>()
-    verify { conn.createArrayOf("varchar", arrayOf(OCTOBER.toString(), "2024")) }
+    expect(JdbcConverter.to([OCTOBER, Year.of(2024)], conn)).toBeAnInstanceOf<java.sql.Array>()
+    verify { conn.createArrayOf("varchar", [OCTOBER.toString(), "2024"]) }
   }
 
   @Test fun `from array of convertible types`() {
@@ -86,20 +86,20 @@ class JdbcConverterTest {
       every { array } returns arrayOf(OCTOBER.toString(), DECEMBER.toString())
     }
     expect(JdbcConverter.from(array, typeOf<Set<Month>>())).toEqual(setOf(OCTOBER, DECEMBER))
-    expect(JdbcConverter.from(array, typeOf<List<Month>>())).toEqual(listOf(OCTOBER, DECEMBER))
+    expect(JdbcConverter.from(array, typeOf<List<Month>>())).toEqual([OCTOBER, DECEMBER])
   }
 
   @Test fun `to array of inline TSID`() {
     val conn = mockk<Connection>(relaxed = true)
-    expect(JdbcConverter.to(listOf(TSID<Any>(12345)), conn)).toBeAnInstanceOf<java.sql.Array>()
-    verify { conn.createArrayOf("numeric", arrayOf(12345L)) }
+    expect(JdbcConverter.to([TSID<Any>(12345)], conn)).toBeAnInstanceOf<java.sql.Array>()
+    verify { conn.createArrayOf("numeric", [12345L]) }
   }
 
   @Test fun `from array of inline TSID`() {
     val array = mockk<java.sql.Array>(relaxed = true) {
       every { array } returns arrayOf(12345L)
     }
-    expect(JdbcConverter.from(array, typeOf<List<TSID<Any>>>())).toEqual(listOf(TSID<Any>(12345L)))
+    expect(JdbcConverter.from(array, typeOf<List<TSID<Any>>>())).toEqual([TSID<Any>(12345L)])
   }
 
   @Test fun `to local date and time`() {

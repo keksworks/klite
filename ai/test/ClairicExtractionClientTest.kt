@@ -20,7 +20,7 @@ class ClairicExtractionClientTest {
       "seller" to mapOf("type" to "text"),
       "date" to mapOf("type" to "date"),
       "amount" to mapOf("type" to "number", "nullable" to false),
-      "status" to mapOf("type" to "enum", "enum" to listOf("OPEN", "PAID")),
+      "status" to mapOf("type" to "enum", "enum" to ["OPEN", "PAID"]),
       "items" to mapOf("type" to "list", "items" to mapOf("type" to "object", "properties" to mapOf(
         "name" to mapOf("type" to "text"),
         "qty" to mapOf("type" to "number", "integer" to true),
@@ -47,10 +47,10 @@ class ClairicExtractionClientTest {
 
   @Test fun `row list properties are split and filled`() {
     val response = ClairicExtractionClient.Response("clairic-27b", mapOf(
-      "items" to ClairicExtractionClient.Answer(value = listOf(
+      "items" to ClairicExtractionClient.Answer(value = [
         mapOf("name" to "A", "qty" to 1, "price" to 2, "serials" to "S1, S2"),
         mapOf("name" to "B", "qty" to 1, "price" to 2)
-      ))
+      ])
     ), usage = ClairicExtractionClient.Usage(1, 0))
 
     expect(response.toGenericResponse(typeOf<Invoice>().toJsonSchema()).text).toEqual(
@@ -87,7 +87,7 @@ class ClairicExtractionClientTest {
     DataExtractor(client).extract<Tracked>("test")
 
     val properties = client.schema["properties"] as Map<*, *>
-    expect(properties.keys).toEqual(setOf("number", "items"))
+    expect(properties.keys).toEqual(["number", "items"])
     expect(((properties["items"] as Map<*, *>)["items"] as Map<*, *>)["properties"])
       .toEqual(mapOf(
         "name" to mapOf("type" to "string"),
@@ -100,7 +100,7 @@ class ClairicExtractionClientTest {
 
     DataExtractor(client).extract<Identified>("test")
 
-    expect((client.schema["properties"] as Map<*, *>).keys).toEqual(setOf("id"))
+    expect((client.schema["properties"] as Map<*, *>).keys).toEqual(["id"])
   }
 
   enum class Status { OPEN, PAID }

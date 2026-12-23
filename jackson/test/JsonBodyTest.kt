@@ -55,7 +55,7 @@ class JsonBodyTest {
 
   @Test fun `parameterized types`() {
     val set = jsonBody.parse<Set<BigDecimal>>("""[1,2]""".byteInputStream(), typeOf<Set<BigDecimal>>())
-    expect(set).toEqual(setOf(1.toBigDecimal(), 2.toBigDecimal()))
+    expect(set).toEqual([1.toBigDecimal(), 2.toBigDecimal()])
   }
 }
 

@@ -12,9 +12,9 @@ class ValuesTest {
   @Test fun toValues() {
     val data = SomeData("Hello", 123, nullable = null)
     expect(data.toValues()).toEqual(mapOf(
-      SomeData::hello to "Hello", SomeData::world to 123, SomeData::nullable to null, SomeData::list to listOf(1, 2)))
+      SomeData::hello to "Hello", SomeData::world to 123, SomeData::nullable to null, SomeData::list to [1, 2]))
     expect(data.toValues(SomeData::world to 124)).toEqual(mapOf(
-      SomeData::hello to "Hello", SomeData::world to 124, SomeData::nullable to null, SomeData::list to listOf(1, 2)))
+      SomeData::hello to "Hello", SomeData::world to 124, SomeData::nullable to null, SomeData::list to [1, 2]))
     expect(data.toValues().create<SomeData>()).toEqual(data)
   }
 
@@ -45,10 +45,10 @@ class ValuesTest {
 
   @Test fun `convert nested values`() {
     val values = mapOf(
-      "ids" to listOf("A", "B"),
-      "items" to listOf(mapOf("name" to "x", "status" to "DONE", "tags" to listOf("t"))),
+      "ids" to ["A", "B"],
+      "items" to [mapOf("name" to "x", "status" to "DONE", "tags" to ["t"])],
       "counts" to mapOf("x" to "5"))
-    expect(typeOf<Order>().convertFrom(values)).toEqual(Order(setOf("A", "B"), listOf(Item("x", Status.DONE, listOf("t"))), mapOf("x" to 5)))
+    expect(typeOf<Order>().convertFrom(values)).toEqual(Order(["A", "B"], [Item("x", Status.DONE, ["t"])], mapOf("x" to 5)))
   }
 
   @Test fun `convert numeric values`() {
@@ -63,10 +63,10 @@ class ValuesTest {
     expect(typeOf<Numbers>().convertFrom(values)).toEqual(Numbers(5, 6L, 4.2f, 4.0, Decimal("9.99"), TSID(123)))
   }
 
-  data class SomeData(val hello: String, val world: Int, val nullable: String? = "default", val list: List<Int> = listOf(1, 2))
+  data class SomeData(val hello: String, val world: Int, val nullable: String? = "default", val list: List<Int> = [1, 2])
   data class AnotherData(val hello: String?)
   enum class Status { NEW, DONE }
-  data class Item(val name: String, val status: Status, val tags: List<String> = emptyList())
+  data class Item(val name: String, val status: Status, val tags: List<String> = [])
   data class Order(val ids: Set<String>, val items: List<Item>, val counts: Map<String, Int> = emptyMap())
   data class Numbers(val int: Int, val long: Long, val float: Float, val double: Double,
     val price: Decimal? = null, val id: TSID<Any>? = null)

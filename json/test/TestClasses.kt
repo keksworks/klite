@@ -12,7 +12,7 @@ import java.util.*
 import kotlin.reflect.KProperty1
 
 data class Hello(@JsonProperty("hellou") val hello: String, val id: UUID, val date: LocalDate, val instant: Instant, val nested: Nested,
-                 val array: List<Nested> = emptyList(), val map: Map<LocalDate, Nested> = emptyMap(), val nullable: String? = null,
+                 val array: List<Nested> = [], val map: Map<LocalDate, Nested> = emptyMap(), val nullable: String? = null,
                  @JsonIgnore val ignore: Boolean = true, @JsonProperty(readOnly = true) val readOnly: Boolean = true, val isBoolean: Boolean = true) {
   val computed get() = 1
 }
@@ -62,7 +62,7 @@ data class ContainerWithExplicitSubtypes(
 
 value class Point(val x: Int, val y: Int = 0)
 value class Label(val text: String)
-data class Marker(val point: Point, val label: Label, val path: List<Point> = emptyList(), val nullable: Point? = null)
+data class Marker(val point: Point, val label: Label, val path: List<Point> = [], val nullable: Point? = null)
 
 sealed interface Response {
   value class Found(val name: String): Response
@@ -92,6 +92,6 @@ interface NoProps { fun onlyMethods() }
 data class CustomTypes(val id: TSID<CustomTypes>, val date: LocalDate)
 
 object ByteArrayTestData {
-  val bytes: ByteArray = byteArrayOf(1, 2, 3)
+  val bytes: ByteArray = [1, 2, 3]
   val name: String = "test"
 }

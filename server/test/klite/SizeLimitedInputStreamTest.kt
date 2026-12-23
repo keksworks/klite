@@ -54,7 +54,7 @@ class SizeLimitedInputStreamTest {
 
   @Test fun `close delegates to source`() {
     var closed = false
-    val src = object : ByteArrayInputStream(byteArrayOf()) {
+    val src = object : ByteArrayInputStream([]) {
       override fun close() { closed = true; super.close() }
     }
     SizeLimitedInputStream(src, 10).close()

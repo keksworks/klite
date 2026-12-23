@@ -76,7 +76,7 @@ class DataExtractorTest {
     }
 
     expect(extractor.extract<TestClass>("test", file).key).toEqual("recovered")
-    expect(sentFiles.toList()).toEqual(listOf(1, 0))
+    expect(sentFiles.toList()).toEqual([1, 0])
   }
 
   @Test fun `extract resends files when the previous attempt failed before answering`() {
@@ -91,7 +91,7 @@ class DataExtractorTest {
     }
 
     expect(extractor.extract<TestClass>("test", file).key).toEqual("recovered")
-    expect(sentFiles.toList()).toEqual(listOf(1, 1))
+    expect(sentFiles.toList()).toEqual([1, 1])
   }
 
   @Test fun `extract does not retry on a malformed request`() {

@@ -22,8 +22,8 @@ class OpenAIClientTest {
     val json = """{"input_tokens":1152,"input_tokens_details":{"cache_write_tokens":1149,"cached_tokens":5},
       "output_tokens":251,"output_tokens_details":{"reasoning_tokens":146},"total_tokens":1403}"""
     val usage = JsonMapper(keys = SnakeCase).parse<Node>(json)
-    val output = OpenAIClient.Output("o1", "message", listOf(OpenAIClient.Content("output_text", "hi")))
-    val response = OpenAIClient.Response("r1", Instant.now(), "completed", "gpt-5", listOf(output), usage)
+    val output = OpenAIClient.Output("o1", "message", [OpenAIClient.Content("output_text", "hi")])
+    val response = OpenAIClient.Response("r1", Instant.now(), "completed", "gpt-5", [output], usage)
 
     expect(response.toGenericResponse())
       .toEqual(AIClient.Response("r1", "completed", "gpt-5", "hi", AIClient.TokenUsage("gpt-5", 1152, 251, 5, 146)))
@@ -31,15 +31,15 @@ class OpenAIClientTest {
 
   @Test fun `usage without token details defaults them to zero`() {
     val usage = JsonMapper(keys = SnakeCase).parse<Node>("""{"input_tokens":10,"output_tokens":20}""")
-    val output = OpenAIClient.Output("o1", "message", listOf(OpenAIClient.Content("output_text", "hi")))
-    val response = OpenAIClient.Response("r1", Instant.now(), "completed", "gpt-5", listOf(output), usage)
+    val output = OpenAIClient.Output("o1", "message", [OpenAIClient.Content("output_text", "hi")])
+    val response = OpenAIClient.Response("r1", Instant.now(), "completed", "gpt-5", [output], usage)
 
     expect(response.toGenericResponse().usage).toEqual(AIClient.TokenUsage("gpt-5", 10, 20))
   }
 
   @Test fun `text response has no usage when it is absent`() {
-    val output = OpenAIClient.Output("o1", "message", listOf(OpenAIClient.Content("output_text", "hi")))
-    val response = OpenAIClient.Response("r1", Instant.now(), "completed", "gpt-5", listOf(output))
+    val output = OpenAIClient.Output("o1", "message", [OpenAIClient.Content("output_text", "hi")])
+    val response = OpenAIClient.Response("r1", Instant.now(), "completed", "gpt-5", [output])
 
     expect(response.toGenericResponse().usage).toEqual(null)
   }
@@ -64,7 +64,7 @@ class OpenAIClientTest {
   }
 
   @Test fun `local document is inlined as base64 data`() {
-    val file = File.createTempFile("report", ".pdf").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+    val file = File.createTempFile("report", ".pdf").apply { writeBytes([1, 2, 3]) }
 
     val content = file.toURI().toOpenAIContent()
 
@@ -72,7 +72,7 @@ class OpenAIClientTest {
   }
 
   @Test fun `local image is inlined as base64 data`() {
-    val file = File.createTempFile("scan", ".jpg").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+    val file = File.createTempFile("scan", ".jpg").apply { writeBytes([1, 2, 3]) }
 
     val content = file.toURI().toOpenAIContent()
 

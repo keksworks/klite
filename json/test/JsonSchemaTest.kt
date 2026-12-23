@@ -46,19 +46,19 @@ class JsonSchemaTest {
   @Test fun `object with required and optional fields`() {
     val schema = Hello::class.createType().toJsonSchema()!!
     val props = schema["properties"] as Map<*, *>
-    expect(props.keys).toEqual(setOf("array", "computed", "date", "hello", "id", "ignore", "instant", "isBoolean", "map", "nested", "nullable", "readOnly"))
+    expect(props.keys).toEqual(["array", "computed", "date", "hello", "id", "ignore", "instant", "isBoolean", "map", "nested", "nullable", "readOnly"])
     val required = schema["required"] as Set<*>
-    expect(required).toEqual(setOf("computed", "hello", "id", "date", "instant", "nested"))
+    expect(required).toEqual(["computed", "hello", "id", "date", "instant", "nested"])
   }
 
   @Test fun `object with required fields in response mode`() {
     val schema = Hello::class.createType().toJsonSchema(response = true)!!
     val required = schema["required"] as Set<*>
-    expect(required).toEqual(setOf("array", "computed", "date", "hello", "id", "ignore", "instant", "isBoolean", "map", "nested", "readOnly"))
+    expect(required).toEqual(["array", "computed", "date", "hello", "id", "ignore", "instant", "isBoolean", "map", "nested", "readOnly"])
   }
 
   @Test fun `list type`() {
-    val schema = List::class.createType(listOf(KTypeProjection.invariant(Nested::class.createType()))).toJsonSchema()
+    val schema = List::class.createType([KTypeProjection.invariant(Nested::class.createType())]).toJsonSchema()
     expect(schema).toEqual(mapOf(
       "type" to "array",
       "items" to mapOf(
@@ -69,10 +69,10 @@ class JsonSchemaTest {
   }
 
   @Test fun `map type`() {
-    val schema = Map::class.createType(listOf(
+    val schema = Map::class.createType([
       KTypeProjection.invariant(java.time.LocalDate::class.createType()),
       KTypeProjection.invariant(Decimal::class.createType())
-    )).toJsonSchema()
+    ]).toJsonSchema()
     expect(schema).toEqual(mapOf(
       "type" to "object",
       "propertyNames" to mapOf("type" to "string", "format" to "date"),
@@ -81,10 +81,10 @@ class JsonSchemaTest {
   }
 
   @Test fun `map with string keys`() {
-    val schema = Map::class.createType(listOf(
+    val schema = Map::class.createType([
       KTypeProjection.invariant(String::class.createType()),
       KTypeProjection.invariant(Nested::class.createType())
-    )).toJsonSchema()
+    ]).toJsonSchema()
     expect(schema).toEqual(mapOf(
       "type" to "object",
       "propertyNames" to mapOf("type" to "string"),
@@ -96,22 +96,22 @@ class JsonSchemaTest {
   }
 
   @Test fun `map with enum keys`() {
-    val schema = Map::class.createType(listOf(
+    val schema = Map::class.createType([
       KTypeProjection.invariant(SomeEnum::class.createType()),
       KTypeProjection.invariant(String::class.createType())
-    )).toJsonSchema()
+    ]).toJsonSchema()
     expect(schema).toEqual(mapOf(
       "type" to "object",
-      "propertyNames" to mapOf("type" to "string", "enum" to listOf(SomeEnum.HELLO, SomeEnum.WORLD)),
+      "propertyNames" to mapOf("type" to "string", "enum" to [SomeEnum.HELLO, SomeEnum.WORLD]),
       "additionalProperties" to mapOf("type" to "string")
     ))
   }
 
   @Test fun `map with non-string keys omits propertyNames`() {
-    val schema = Map::class.createType(listOf(
+    val schema = Map::class.createType([
       KTypeProjection.invariant(Int::class.createType()),
       KTypeProjection.invariant(String::class.createType())
-    )).toJsonSchema()
+    ]).toJsonSchema()
     expect(schema).toEqual(mapOf(
       "type" to "object",
       "additionalProperties" to mapOf("type" to "string")
@@ -124,10 +124,10 @@ class JsonSchemaTest {
   }
 
   @Test fun `skip fields, including nested ones, but keep required fields`() {
-    val schema = List::class.createType(listOf(KTypeProjection.invariant(Nested::class.createType()))).toJsonSchema(skipFields = setOf("x"))!!
-    expect(schema.at("items").at("properties").keys).toEqual(setOf("y"))
+    val schema = List::class.createType([KTypeProjection.invariant(Nested::class.createType())]).toJsonSchema(skipFields = ["x"])!!
+    expect(schema.at("items").at("properties").keys).toEqual(["y"])
 
-    val required = Hello::class.createType().toJsonSchema(skipFields = setOf("id"))!!
+    val required = Hello::class.createType().toJsonSchema(skipFields = ["id"])!!
     expect(required).toEqual(Hello::class.createType().toJsonSchema()!!)
   }
 }

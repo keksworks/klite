@@ -28,7 +28,7 @@ class PDFExtractorTest {
 
 private class RecordingAIClient(private val text: String = """{"number": "123"}""") : AIClient {
   lateinit var input: String
-  var files: List<URI> = emptyList()
+  var files: List<URI> = []
 
   override fun query(input: String, vararg fileUrl: URI, prevResponseId: String?, params: Node): AIClient.Response {
     this.input = input

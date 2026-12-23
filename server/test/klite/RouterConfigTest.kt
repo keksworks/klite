@@ -6,7 +6,7 @@ import ch.tutteli.atrium.api.verbs.expect
 import org.junit.jupiter.api.Test
 
 class RouterConfigTest {
-  val config = object: RouterConfig(DependencyInjectingRegistry(), PathParamRegexer(), emptyList(), emptyList(), emptyList()) {}
+  val config = object: RouterConfig(DependencyInjectingRegistry(), PathParamRegexer(), [], [], []) {}
 
   @Test fun `useOnly retains`() {
     config.renderers += TextBody()

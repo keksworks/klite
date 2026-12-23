@@ -13,7 +13,7 @@ import org.junit.jupiter.api.assertThrows
 
 class McpRoutesTest {
   enum class Status { NEW, DONE }
-  data class Item(val name: String, val status: Status, val tags: List<String> = emptyList())
+  data class Item(val name: String, val status: Status, val tags: List<String> = [])
 
   val exchange = mockk<HttpExchange>(relaxed = true)
 
@@ -85,7 +85,7 @@ class McpRoutesTest {
 
   @Test fun `handleRequest tools_list does not require params with defaults`() {
     val tools = (routes.handleRequest("ctx", "tools/list", emptyMap()) as ToolsListResult).tools
-    expect(tools.first { it.name == "items" }.inputSchema.required).toEqual(listOf("ids", "items"))
+    expect(tools.first { it.name == "items" }.inputSchema.required).toEqual(["ids", "items"])
   }
 
   @Test fun `handleRequest resources_list returns empty ResourcesListResult`() {
@@ -131,8 +131,8 @@ class McpRoutesTest {
 
   @Test fun `handleToolCall converts nested object arguments`() {
     val params = mapOf("name" to "items", "arguments" to mapOf(
-      "ids" to listOf("A"),
-      "items" to listOf(mapOf("name" to "x", "status" to "DONE", "tags" to listOf("t")))))
+      "ids" to ["A"],
+      "items" to [mapOf("name" to "x", "status" to "DONE", "tags" to ["t"])]))
     val result = routes.handleToolCall("ctx", params)
     expect(result.content[0].text).toEqual("""[{"name":"x","status":"DONE","tags":["t"]}]""")
   }

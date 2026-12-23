@@ -30,7 +30,7 @@ class XmlStringsTest {
 
   @Test fun extractXmlTagPreservingNamespace() {
     @Language("xml") val xml = "<root xmlns:udt=\"UDT:NS\"><ns:content>\n<udt:DateTimeString><value>123</value></udt:DateTimeString>\n</ns:content></root>"
-    expect(xml.extractXmlTag("content", preserveNs = setOf("UDT:NS")))
+    expect(xml.extractXmlTag("content", preserveNs = ["UDT:NS"]))
       .toEqual("<content xmlns:udt=\"UDT:NS\">\n<udt:DateTimeString><value>123</value></udt:DateTimeString>\n</content>")
   }
 
@@ -42,7 +42,7 @@ class XmlStringsTest {
 
   @Test fun extractRootTagAlreadyWithNamespace() {
     @Language("xml") val xml = "<root xmlns:udt=\"UDT:NS\"><udt:content>Blah</udt:content></root>"
-    expect(xml.extractXmlTag("root", setOf("UDT:NS"))).toEqual(xml)
+    expect(xml.extractXmlTag("root", ["UDT:NS"])).toEqual(xml)
   }
 
   @Test fun `tag name is treated literally, not as a regex`() {

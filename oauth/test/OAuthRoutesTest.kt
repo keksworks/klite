@@ -29,7 +29,7 @@ class OAuthRoutesTest {
   }
   val userProvder = mockk<OAuthUserProvider>()
   val registry = mockk<Registry> {
-    every { requireAll<OAuthClient>() } returns listOf(oauthClient)
+    every { requireAll<OAuthClient>() } returns [oauthClient]
   }
   val routes = OAuthRoutes(userProvder, registry)
 
@@ -60,7 +60,7 @@ class OAuthRoutesTest {
   @Test fun `safeRedirectParam rejects open redirects`() {
     every { exchange.query("redirect") } returns null
     expect(exchange.safeRedirectParam).toEqual(null)
-    for (bad in listOf("//evil.com", "/\\evil.com", "https://evil.com", "http://host/ok", "/path\r\nSet-Cookie: x", "\\/evil.com")) {
+    for (bad in ["//evil.com", "/\\evil.com", "https://evil.com", "http://host/ok", "/path\r\nSet-Cookie: x", "\\/evil.com"]) {
       every { exchange.query("redirect") } returns bad
       expect(exchange.safeRedirectParam).toEqual(null)
     }

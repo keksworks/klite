@@ -46,9 +46,9 @@ class ChangeSetTest {
 
   @Test fun matches() {
     val changeSet = ChangeSet("")
-    expect(changeSet.matches(setOf("anything"))).toEqual(true)
-    expect(changeSet.copy(context = "something").matches(setOf("anything"))).toEqual(false)
-    expect(changeSet.copy(context = "!prod").matches(setOf("anything"))).toEqual(true)
-    expect(changeSet.copy(context = "!prod").matches(setOf("x", "prod"))).toEqual(false)
+    expect(changeSet.matches(["anything"])).toEqual(true)
+    expect(changeSet.copy(context = "something").matches(["anything"])).toEqual(false)
+    expect(changeSet.copy(context = "!prod").matches(["anything"])).toEqual(true)
+    expect(changeSet.copy(context = "!prod").matches(["x", "prod"])).toEqual(false)
   }
 }

@@ -29,8 +29,8 @@ class HttpExchangeTest {
     every { contentType } returns "application/specific"
   }
   val routerConfig = mockk<RouterConfig> {
-    every { parsers } returns mutableListOf(TextBodyParser(), customParser)
-    every { renderers } returns mutableListOf(bodyRenderer)
+    every { parsers } returns [TextBodyParser(), customParser]
+    every { renderers } returns [bodyRenderer]
   }
   val exchange = HttpExchange(original, routerConfig, null, "req-id")
 
@@ -71,12 +71,12 @@ class HttpExchangeTest {
   }
 
   @Test fun `host is validated`() {
-    for (host in listOf("good.com", "good.com:8080", "127.0.0.1:80", "sub.domain.co.uk", "[::1]:8080", "[2001:db8::1]")) {
+    for (host in ["good.com", "good.com:8080", "127.0.0.1:80", "sub.domain.co.uk", "[::1]:8080", "[2001:db8::1]"]) {
       every { exchange.header("Host") } returns host
       expect(exchange.host).toEqual(host)
     }
 
-    for (host in listOf("", "evil.com/path", "user@evil.com", "evil.com?q=1", "evil.com#f", "good.com\u0000", "a b", "good.com\r\nX: y")) {
+    for (host in ["", "evil.com/path", "user@evil.com", "evil.com?q=1", "evil.com#f", "good.com\u0000", "a b", "good.com\r\nX: y"]) {
       every { exchange.header("Host") } returns host
       assertThrows<IllegalArgumentException> { exchange.host }
     }

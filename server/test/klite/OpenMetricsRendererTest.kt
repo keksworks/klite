@@ -28,8 +28,8 @@ class OpenMetricsRendererTest {
   @Test fun render() {
     val out = ByteArrayOutputStream()
     OpenMetricsRenderer(keyPrefix = "test").render(out, mapOf("myNumber" to 42, "myMap" to mapOf("aValue" to 3.14), "myInfo" to "text", "missing" to null,
-      "jvm_memory_used_bytes" to listOf(Labeled(mapOf("area" to "heap"), 100), Labeled(mapOf("area" to "nonheap"), 50)),
-      "requests" to listOf(Labeled(mapOf("uri" to "/a", "status" to 200), mapOf("count" to 2, "sum" to 0.5)), Labeled(mapOf("uri" to "/\"b\""), mapOf("count" to 1, "sum" to 0.1)))))
+      "jvm_memory_used_bytes" to [Labeled(mapOf("area" to "heap"), 100), Labeled(mapOf("area" to "nonheap"), 50)],
+      "requests" to [Labeled(mapOf("uri" to "/a", "status" to 200), mapOf("count" to 2, "sum" to 0.5)), Labeled(mapOf("uri" to "/\"b\""), mapOf("count" to 1, "sum" to 0.1))]))
     expect(out.toString()).toEqual("""
       test_my_number 42
       test_my_map_a_value 3.14

@@ -80,7 +80,7 @@ class JWTTest {
 
   @Test fun `checkOidc accepts aud array and iss template`() {
     val payload = JWT.Payload(mapOf(
-      "iss" to "https://login.microsoftonline.com/tid/v2.0", "aud" to listOf("client-1", "other"), "sub" to "u"
+      "iss" to "https://login.microsoftonline.com/tid/v2.0", "aud" to ["client-1", "other"], "sub" to "u"
     ))
     JWT(Header(mapOf("alg" to "HS256", "typ" to "JWT")), payload)
       .checkOidc("https://login.microsoftonline.com/{tenantid}/v2.0", "client-1")

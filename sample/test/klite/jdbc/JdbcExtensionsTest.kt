@@ -23,7 +23,7 @@ open class JdbcExtensionsTest: TempTableDBTest() {
     db.insert(table, mapOf("id" to id2, "hello" to "Hello2"))
 
     db.insertBatch(table, (3..10).map { mapOf("id" to randomUUID(), "hello" to "Hello$it", "world" to it) })
-    db.insertBatch(table, emptyList())
+    db.insertBatch(table, [])
 
     expect(db.select(table, id) { getUuid() }).toEqual(id)
 
@@ -38,16 +38,16 @@ open class JdbcExtensionsTest: TempTableDBTest() {
     expect(db.select(table, "hello" to "World") { getUuid() }).toBeEmpty()
 
     expect(db.select(table, "hello" gt "Hello") { getUuid() }).toContain(id2)
-    expect(db.select(table, "hello" to listOf("Hello", "Hello2")) { getUuid() }).toContain(id, id2)
-    expect(db.select(table, "hello" to listOf("Hello", "Hello2"), suffix = "order by hello desc") { getUuid() }).toContainExactly(id2, id)
-    expect(db.select(table, "hello" to listOf("Hello", "Hello2"), suffix = "limit 1") { getUuid() }).toContainExactly(id)
+    expect(db.select(table, "hello" to ["Hello", "Hello2"]) { getUuid() }).toContain(id, id2)
+    expect(db.select(table, "hello" to ["Hello", "Hello2"], suffix = "order by hello desc") { getUuid() }).toContainExactly(id2, id)
+    expect(db.select(table, "hello" to ["Hello", "Hello2"], suffix = "limit 1") { getUuid() }).toContainExactly(id)
     expect(db.select(table, "hello" to emptyList<String>()) { getUuid() }).toBeEmpty()
     expect(db.select(table, "hello" to NotIn("Hello2")) { getUuid() }).toContain(id)
     expect(db.select(table, "hello" to NotIn(emptyList<String>())) { getUuid() }).toContain(id, id2)
     expect(db.select(table, "world" to 42.d) { getUuid() }).toContainExactly(id)
 
-    expect(db.select(table, emptyList(), "where world is null") { getUuid() }).toContainExactly(id2)
-    expect(db.select("$table a join $table b on a.id = b.id", emptyList()) { getUuid("b.id") }).toContain(id, id2)
+    expect(db.select(table, [], "where world is null") { getUuid() }).toContainExactly(id2)
+    expect(db.select("$table a join $table b on a.id = b.id", []) { getUuid("b.id") }).toContain(id, id2)
 
     expect { db.insert(table, mapOf("id" to id2, "hello" to "Hello2")) }
       .toThrow<AlreadyExistsException>().messageToContain("errors.alreadyExists: id=$id2")
@@ -93,14 +93,14 @@ open class JdbcExtensionsTest: TempTableDBTest() {
     expect(db.upsert(table, data.toDBValues())).toEqual(1)
     expect(db.upsert(table, data.toDBValues())).toEqual(1)
     expect(db.upsertBatch(table, [data.toDBValues(), data.toDBValues(), data2.toDBValues()]).toList()).toContainExactly(1, 1, 1)
-    expect(db.upsert(table, data.toDBValues(), where = listOf(SomeData::world neq 37))).toEqual(0)
+    expect(db.upsert(table, data.toDBValues(), where = [SomeData::world neq 37])).toEqual(0)
 
     var loaded: SomeData = db.select(table, data.id) { create() }
     expect(loaded).toEqual(data)
     val loaded2: SomeData = db.select(table, data2.id) { create() }
     expect(loaded2).toEqual(data2)
 
-    expect(db.upsert(table, data.toDBValues(SomeData::world to 38), skipUpdateFields = setOf(SomeData::world.name))).toEqual(1)
+    expect(db.upsert(table, data.toDBValues(SomeData::world to 38), skipUpdateFields = [SomeData::world.name])).toEqual(1)
     loaded = db.select(table, data.id) { create() }
     expect(loaded).toEqual(data)
   }
@@ -109,10 +109,10 @@ open class JdbcExtensionsTest: TempTableDBTest() {
     val table = "array_values"
     db.exec("create table $table(id uuid primary key, tags text[], owner_ids uuid[])")
     val empty = mapOf("id" to randomUUID(), "tags" to emptyList<String>(), "owner_ids" to emptyList<UUID>())
-    val filled = mapOf("id" to randomUUID(), "tags" to listOf("a", "b"), "owner_ids" to listOf(randomUUID()))
+    val filled = mapOf("id" to randomUUID(), "tags" to ["a", "b"], "owner_ids" to [randomUUID()])
 
-    expect(db.insertBatch(table, listOf(empty, filled)).toList()).toContainExactly(1, 1)
-    expect(db.upsertBatch(table, listOf(filled, empty)).toList()).toContainExactly(1, 1)
+    expect(db.insertBatch(table, [empty, filled]).toList()).toContainExactly(1, 1)
+    expect(db.upsertBatch(table, [filled, empty]).toList()).toContainExactly(1, 1)
 
     expect(db.select(table, filled["id"]) { (getArray("tags").array as Array<*>).toList() }).toContainExactly("a", "b")
     expect(db.select(table, filled["id"]) { (getArray("owner_ids").array as Array<*>).toList() }).toHaveSize(1)
@@ -150,8 +150,8 @@ open class JdbcExtensionsTest: TempTableDBTest() {
 
   @Test fun `upsert with keyword identifiers`() {
     db.exec("""create table "limit"(id uuid primary key, "group" varchar unique, hello varchar)""")
-    expect(db.upsert("limit", mapOf("id" to randomUUID(), "group" to "g", "hello" to "h1"), setOf("group"))).toEqual(1)
-    expect(db.upsert("limit", mapOf("id" to randomUUID(), "group" to "g", "hello" to "h2"), setOf("group"))).toEqual(1)
+    expect(db.upsert("limit", mapOf("id" to randomUUID(), "group" to "g", "hello" to "h1"), ["group"])).toEqual(1)
+    expect(db.upsert("limit", mapOf("id" to randomUUID(), "group" to "g", "hello" to "h2"), ["group"])).toEqual(1)
     expect(db.select("limit", "group" to "g") { getString("hello") }).toContainExactly("h2")
   }
 
@@ -187,7 +187,7 @@ open class JdbcExtensionsTest: TempTableDBTest() {
 
     expect(db.call<SomeData>("call_test_rows", 20)).toContainExactly(SomeData("Hello", 42, id = id))
     expect(db.call("call_test_rows", 20) { create<SomeData>() }).toContainExactly(SomeData("Hello", 42, id = id))
-    expect(db.call("call_test_rows", listOf(20), mutableListOf()) { getUuid() }).toContainExactly(id)
+    expect(db.call("call_test_rows", [20], mutableListOf()) { getUuid() }).toContainExactly(id)
   }
 
   @Test fun `call maps function returning cursor`() {

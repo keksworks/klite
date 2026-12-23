@@ -29,7 +29,7 @@ class SmtpEmailSenderTest {
     sender.send(email, subject = "Subject", body = "Body")
     val message = slot<MimeMessage>()
     val toAddress = InternetAddress(email.value)
-    verify { session.getTransport(toAddress).sendMessage(capture(message), arrayOf(toAddress)) }
+    verify { session.getTransport(toAddress).sendMessage(capture(message), [toAddress]) }
     expect(message.captured.from.first().toNamed()).toEqual(sender.defaultFrom)
     expect(message.captured.subject).toEqual("Subject")
     expect(message.captured.contentType).toEqual("text/plain; charset=UTF-8")
@@ -40,7 +40,7 @@ class SmtpEmailSenderTest {
     sender.send(email, subject = "Subject", body = "<Body>", bodyMimeType = MimeTypes.html)
     val message = slot<MimeMessage>()
     val toAddress = InternetAddress(email.value)
-    verify { session.getTransport(toAddress).sendMessage(capture(message), arrayOf(toAddress)) }
+    verify { session.getTransport(toAddress).sendMessage(capture(message), [toAddress]) }
     expect(message.captured.contentType).toEqual("text/html; charset=UTF-8")
     expect(message.captured.content).toEqual("<Body>")
   }
@@ -50,7 +50,7 @@ class SmtpEmailSenderTest {
     sender.send(email, content)
     val message = slot<MimeMessage>()
     val toAddress = InternetAddress(email.value)
-    verify { session.getTransport(toAddress).sendMessage(capture(message), arrayOf(toAddress)) }
+    verify { session.getTransport(toAddress).sendMessage(capture(message), [toAddress]) }
     expect(message.captured.getHeader("In-Reply-To")[0]).toEqual("<1@example.com>")
     expect(message.captured.getHeader("References")[0]).toEqual("<1@example.com>")
   }
@@ -59,7 +59,7 @@ class SmtpEmailSenderTest {
     sender.send(email, subject = "Subject", body = "Body", attachments = mapOf("hello.pdf" to ByteArray(0)))
     val message = slot<MimeMessage>()
     val toAddress = InternetAddress(email.value)
-    verify { session.getTransport(toAddress).sendMessage(capture(message), arrayOf(toAddress)) }
+    verify { session.getTransport(toAddress).sendMessage(capture(message), [toAddress]) }
     expect(message.captured.from.size).toEqual(1)
     expect(message.captured.subject).toEqual("Subject")
     expect(message.captured.getHeader("Content-Type")[0]).toStartWith("multipart/mixed")

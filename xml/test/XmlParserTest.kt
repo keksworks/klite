@@ -115,11 +115,11 @@ class XmlParserTest {
   @Test fun parseNodesWithRepeating() {
     val library = parser.parseNodes(xmlWithRepeating).at("library")
     expect(library).toEqual(mapOf(
-      "book" to listOf(
+      "book" to [
         mapOf("@id" to "1", "title" to "The Hobbit", "author" to "Tolkien"),
         mapOf("@id" to "2", "title" to "Dune", "author" to "Herbert"),
-        mapOf("@id" to "12", "title" to "12 Chairs", "author" to listOf("Ilf", "Petrov"))
-      )
+        mapOf("@id" to "12", "title" to "12 Chairs", "author" to ["Ilf", "Petrov"])
+      ]
     ))
 
     expect(library.nodes("book").first().text("title")).toEqual("The Hobbit")
@@ -155,7 +155,7 @@ class XmlParserTest {
 
   @Test fun parseWithRepeatedElements() {
     val result = parser.parse<SimpleLibrary>(xmlWithRepeatedSimple)
-    expect(result.books).toEqual(listOf("The Hobbit", "Dune", "Narnia"))
+    expect(result.books).toEqual(["The Hobbit", "Dune", "Narnia"])
   }
 
   data class Book(
@@ -170,11 +170,11 @@ class XmlParserTest {
 
   @Test fun parseWithNestedRepeatedElements() {
     val result = parser.parse<Library>(xmlWithRepeating)
-    expect(result.books).toEqual(listOf(
-      Book(1, "The Hobbit", listOf("Tolkien")),
-      Book(2, "Dune", listOf("Herbert")),
-      Book(12, "12 Chairs", listOf("Ilf", "Petrov")),
-    ))
+    expect(result.books).toEqual([
+      Book(1, "The Hobbit", ["Tolkien"]),
+      Book(2, "Dune", ["Herbert"]),
+      Book(12, "12 Chairs", ["Ilf", "Petrov"]),
+    ])
   }
 
   @Test fun `xml with root attributes`() {
@@ -203,7 +203,7 @@ class XmlParserTest {
     val result = parser.parse<RootWithNested>(xml)
     expect(result.requestId).toEqual("req-1")
     expect(result.item).toEqual(NestedItem("hello"))
-    expect(result.tags).toEqual(listOf("a", "b"))
+    expect(result.tags).toEqual(["a", "b"])
   }
 
   @Test fun `nested default values`() {
@@ -227,11 +227,11 @@ class XmlParserTest {
       </root>
     """.trimIndent()
     val result = parser.parse<Container>(xml)
-    expect(result.items).toEqual(listOf(
+    expect(result.items).toEqual([
       Item("1", "First"),
       Item("2", "Second"),
       Item("3", "Third"),
-    ))
+    ])
   }
 
   data class Author(val name: String)
@@ -256,10 +256,10 @@ class XmlParserTest {
       </library>
     """.trimIndent()
     val result = parser.parse<LibraryWithAuthors>(xml)
-    expect(result.books).toEqual(listOf(
-      BookWithAuthors(1, "The Hobbit", listOf(Author("Tolkien"))),
-      BookWithAuthors(2, "Dune", listOf(Author("Herbert"))),
-    ))
+    expect(result.books).toEqual([
+      BookWithAuthors(1, "The Hobbit", [Author("Tolkien")]),
+      BookWithAuthors(2, "Dune", [Author("Herbert")]),
+    ])
   }
 
   data class OnlyChild(val name: String)
@@ -268,7 +268,7 @@ class XmlParserTest {
   @Test fun `single complex child in list is wrapped correctly`() {
     @Language("XML") val xml = """<root><child><name>Only</name></child></root>"""
     val result = parser.parse<SingleComplexList>(xml)
-    expect(result.children).toEqual(listOf(OnlyChild("Only")))
+    expect(result.children).toEqual([OnlyChild("Only")])
   }
 
   data class TextOnlyId(@XmlPath("") val value: String)
@@ -288,7 +288,7 @@ class XmlParserTest {
     val result = parser.parse<ParentWithTextChild>(xml)
     expect(result.requestId).toEqual("req-1")
     expect(result.id).toEqual(TextOnlyId("ABC-123"))
-    expect(result.tags).toEqual(listOf("a"))
+    expect(result.tags).toEqual(["a"])
   }
 
   data class AttrAndTextId(@XmlPath("") val value: String, @XmlPath("@scheme") val scheme: String?)
@@ -307,7 +307,7 @@ class XmlParserTest {
     """.trimIndent()
     val result = parser.parse<ParentWithAttrChild>(xml)
     expect(result.id).toEqual(AttrAndTextId("XYZ-789", "ISO"))
-    expect(result.tags).toEqual(listOf("x", "y"))
+    expect(result.tags).toEqual(["x", "y"])
   }
 
   data class DeepNestedId(@XmlPath("") val value: String, @XmlPath("@type") val type: String? = null)
@@ -333,10 +333,10 @@ class XmlParserTest {
       </root>
     """.trimIndent()
     val result = parser.parse<DeepRoot>(xml)
-    expect(result.items).toEqual(listOf(
+    expect(result.items).toEqual([
       OuterItem(1, InnerItem(DeepNestedId("AAA", "primary"), "First item")),
       OuterItem(2, InnerItem(DeepNestedId("BBB"), "Second item")),
-    ))
+    ])
   }
 
   data class SnakeProps(
@@ -431,7 +431,7 @@ class XmlParserTest {
   @Test fun `compound path in nested list`() {
     @Language("XML") val xml = """<doc><item><id>1</id><registrationCountry><code>EE</code></registrationCountry></item><item><id>2</id><registrationCountry><code>FI</code></registrationCountry></item></doc>"""
     val result = parser.parse<Document>(xml)
-    expect(result.items).toEqual(listOf(RegistrationItem("1", "EE"), RegistrationItem("2", "FI")))
+    expect(result.items).toEqual([RegistrationItem("1", "EE"), RegistrationItem("2", "FI")])
   }
 
   @Test fun `parsePathMap with filter`() {

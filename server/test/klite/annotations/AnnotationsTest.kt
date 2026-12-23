@@ -37,7 +37,7 @@ class AnnotationsTest {
     @GET("/hello/inputstream") fun stream(body: InputStream) = "Hello"
   }
 
-  val router = spyk(Router("", mockk(), PathParamRegexer(), emptyList(), emptyList(), emptyList()))
+  val router = spyk(Router("", mockk(), PathParamRegexer(), [], [], []))
 
   @Test fun `annotated instance`() {
     router.annotated(Routes())
@@ -74,8 +74,8 @@ class AnnotationsTest {
     every { exchange.body<FileUpload>("file") } returns FileUpload("name.txt", "text/plain", "".byteInputStream())
     every { exchange.path("world") } returns "7.9e9"
     every { exchange.query("date") } returns "2021-10-21"
-    every { exchange.queryList("list") } returns listOf("5", "77")
-    every { exchange.queryList("nullableList") } returns emptyList()
+    every { exchange.queryList("list") } returns ["5", "77"]
+    every { exchange.queryList("nullableList") } returns []
     every { exchange.header("header") } returns "42"
     every { exchange.cookie("cookie") } returns "et"
     every { exchange.attr<BigInteger>("attr") } returns BigInteger("90909")

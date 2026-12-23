@@ -18,7 +18,7 @@ class GeminiClientTest {
     val json = """{"total_tokens":16,"total_input_tokens":3,"total_cached_tokens":1,"total_output_tokens":9,"total_thought_tokens":4}"""
     val usage = JsonMapper(keys = SnakeCase).parse<Node>(json)
     val steps = listOf(GeminiClient.Step("thought", signature = "sig"),
-      GeminiClient.Step("model_output", listOf(GeminiClient.Content("text", "hi"))))
+      GeminiClient.Step("model_output", [GeminiClient.Content("text", "hi")]))
     val response = GeminiClient.Response("i1", "completed", steps, usage, Instant.now(), "gemini-3.1-flash-lite")
 
     expect(response.toGenericResponse())
@@ -26,14 +26,14 @@ class GeminiClientTest {
   }
 
   @Test fun `local document is inlined as base64 data`() {
-    val file = File.createTempFile("report", ".pdf").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+    val file = File.createTempFile("report", ".pdf").apply { writeBytes([1, 2, 3]) }
 
     expect(file.toURI().toGeminiContent())
       .toEqual(GeminiClient.Content(type = "document", data = file.readBytes().base64Encode(), mimeType = "application/pdf"))
   }
 
   @Test fun `local image is inlined as base64 data`() {
-    val file = File.createTempFile("scan", ".jpg").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+    val file = File.createTempFile("scan", ".jpg").apply { writeBytes([1, 2, 3]) }
 
     expect(file.toURI().toGeminiContent())
       .toEqual(GeminiClient.Content(type = "image", data = file.readBytes().base64Encode(), mimeType = "image/jpeg"))
