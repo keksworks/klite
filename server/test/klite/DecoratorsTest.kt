@@ -23,6 +23,18 @@ class DecoratorsTest {
     coVerify { before.before(exchange) }
   }
 
+  @Test fun `consecutive before handlers run in order without growing the stack`() {
+    val events = mutableListOf<String>()
+    fun before(name: String) = Before { events += name }.toDecorator()
+    val around: Decorator = { ex, h -> events += "around"; h(ex) }
+    val stackDepth: Handler = { Throwable().stackTrace.size }
+
+    val depth = listOf(before("1"), around, before("2")).wrap(stackDepth)(exchange)
+    events.clear()
+    expect(listOf(before("1"), around, before("2"), before("3"), before("4")).wrap(stackDepth)(exchange)).toEqual(depth)
+    expect(events).toEqual(mutableListOf("1", "around", "2", "3", "4"))
+  }
+
   @Test fun after() {
     val after = mockk<After>(relaxed = true)
     val wrapped = after.toDecorator().wrap(handler)

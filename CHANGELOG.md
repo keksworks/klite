@@ -13,6 +13,7 @@
 * jdbc: do not fail when querying with `::someField to []` - pass it to DB and expect it to return empty result
 * slf4j: `RequestMDCContext` now also copies MDC values to `AppScope.async` tasks, using the new `AppScope.contextCopier` hook
 * server: graceful shutdown now waits for interrupted requests (e.g. open event streams) to finish before running `onStop` handlers, e.g. closing the DB
+* server: auto-collapse Before handlers to reduce stack trace lengths
 
 # 2.1.6
 * json: custom value converters receive the JSON key of the value, so they can render specific properties differently
