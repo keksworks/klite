@@ -11,6 +11,7 @@ import java.lang.Thread.currentThread
 import java.net.InetSocketAddress
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit.SECONDS
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
@@ -68,6 +69,7 @@ class Server(
     beforeStopHandlers.reversed().forEach { it.run() }
     http.stop(delaySec)
     workerPool.shutdownNow()
+    if (!workerPool.awaitTermination(1, SECONDS)) log.warn("Some requests did not stop after being interrupted")
     onStopHandlers.reversed().forEach { it.run() }
   }
 
@@ -107,7 +109,7 @@ class Server(
       else if (result != null && result != Unit) log.warn("Response already started, cannot render $result")
     } catch (ignore: BodyNotAllowedException) {
     } catch (e: Throwable) {
-      handleError(exchange, e)
+      if (!workerPool.isShutdown || e !is InterruptedException || !exchange.isEventStream) handleError(exchange, e)
     } finally {
       exchange.close()
       requestsActive.decrementAndGet()

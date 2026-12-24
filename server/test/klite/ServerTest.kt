@@ -5,7 +5,14 @@ import ch.tutteli.atrium.api.verbs.expect
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Test
+import klite.sse.startEventStream
+import java.lang.Thread.sleep
+import java.lang.Thread.startVirtualThread
 import java.net.InetSocketAddress
+import java.net.URI
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit.SECONDS
 import kotlin.random.Random
 
 class ServerTest {
@@ -70,5 +77,36 @@ class ServerTest {
     server.stop(0)
     expect(events).toEqual(["beforeStop", "onStop"])
   }
-}
 
+  @Test fun `stop waits for regular requests, then interrupts event streams before running stop handlers`() {
+    val events: MutableList<String> = CopyOnWriteArrayList()
+    val started = CountDownLatch(2)
+    val errors = mockk<ErrorHandler>()
+    val server = Server(listen = InetSocketAddress(0), errors = errors)
+    server.context("/api") {
+      get("/regular") {
+        started.countDown()
+        sleep(300)
+        events += "regular finished"
+      }
+      get("/stream") {
+        startEventStream().flush()
+        started.countDown()
+        try { sleep(60_000) } finally {
+          sleep(100)
+          events += "stream interrupted"
+        }
+      }
+    }
+    server.onStop { events += "onStop" }
+    server.start(gracefulStopDelaySec = -1)
+    ["regular", "stream"].forEach { path ->
+      startVirtualThread { runCatching { URI("http://localhost:${server.address.port}/api/$path").toURL().readText() } }
+    }
+    expect(started.await(5, SECONDS)).toEqual(true)
+
+    server.stop(1)
+    expect(events).toEqual(["regular finished", "stream interrupted", "onStop"])
+    verify(exactly = 0) { errors.handle(any(), any()) }
+  }
+}

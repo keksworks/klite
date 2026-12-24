@@ -92,6 +92,7 @@ open class HttpExchange(
 
   val statusCode: StatusCode? get() = StatusCode(original.responseCode).takeIf { isResponseStarted }
   val isResponseStarted get() = original.responseCode >= 0
+  internal val isEventStream get() = isResponseStarted && responseHeaders["Content-type"]?.firstOrNull()?.startsWith(MimeTypes.eventStream) == true
   var failure: Throwable? = null
 
   val requestType: String? get() = header("Content-Type")
