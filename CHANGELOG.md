@@ -1,4 +1,4 @@
-# Upcoming 2.2.0
+# 2.2.0
 * update to Kotlin 2.5
   * add `-Xcompanion-blocks-and-extensions` in your project, as some Klite classes now use `companion {}` blocks
   * drop `.Companion` in Klite imports, e.g. constants from `klite.StatusCode` and `klite.Decimal`
