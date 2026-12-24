@@ -37,6 +37,18 @@ class RequestMDCContextTest {
     runBlocking { decorator.decorate(mockk(), handler) }
   }
 
+  @Test fun `values do not leak to other requests`() {
+    val decorator = RequestMDCContext(initial = mutableMapOf("app" to "test"))
+    decorator.decorate(mockk()) {
+      MDC.put("app", "changed")
+      MDC.put("key", "value")
+    }
+    decorator.decorate(mockk()) {
+      expect(MDC.get("app")).toEqual("test")
+      expect(MDC.get("key")).toEqual(null)
+    }
+  }
+
   @Test fun `decorator cleans up on exception`() {
     val decorator = RequestMDCContext()
     val handler = { _: HttpExchange ->

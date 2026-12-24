@@ -45,7 +45,7 @@ class RequestMDCContext(val initial: MutableMap<String, String?> = HashMap()): E
   }
 
   fun <T> run(callable: Callable<T>): T {
-    adapter.init(initial)
+    adapter.init(HashMap(initial))
     return try {
       callable.call()
     } finally {
