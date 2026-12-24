@@ -11,7 +11,7 @@
 * email: optional common footer for all emails from `emails.footerHtml` label (or overridden `EmailContent.footerHtml`)
 * email: default sender name is now the `title` label in the language of `EmailContent`, set `MAIL_FROM_NAME` to use the same name for all languages
 * jdbc: do not fail when querying with `::someField to []` - pass it to DB and expect it to return empty result
-* slf4j: fix `RequestMDCContext` sharing MDC values between requests
+* slf4j: `RequestMDCContext` now also copies MDC values to `AppScope.async` tasks, using the new `AppScope.contextCopier` hook
 
 # 2.1.6
 * json: custom value converters receive the JSON key of the value, so they can render specific properties differently

@@ -1,5 +1,6 @@
 package klite.slf4j
 
+import klite.AppScope
 import klite.Extension
 import klite.Handler
 import klite.HttpExchange
@@ -25,7 +26,7 @@ class KliteMDCAdapter: MDCAdapter {
   override fun get(key: String): String? = threadLocal.get()?.get(key)
   override fun remove(key: String) { threadLocal.get()?.remove(key) }
 
-  override fun getCopyOfContextMap(): Map<String, String?>? = threadLocal.get()
+  override fun getCopyOfContextMap(): Map<String, String?>? = threadLocal.get()?.let { HashMap(it) }
 
   override fun setContextMap(map: Map<String, String?>?) {
     if (map == null) clear() else threadLocal.set(map as MutableMap<String, String?>)
@@ -42,6 +43,10 @@ class RequestMDCContext(val initial: MutableMap<String, String?> = HashMap()): E
 
   override fun install(config: RouterConfig) = config.run {
     decorator { exchange, handler -> decorate(exchange, handler) }
+    AppScope.contextCopier = {
+      val context = adapter.copyOfContextMap
+      Runnable { adapter.setContextMap(context) }
+    }
   }
 
   fun <T> run(callable: Callable<T>): T {

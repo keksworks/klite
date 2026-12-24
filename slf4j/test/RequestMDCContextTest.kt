@@ -3,7 +3,9 @@ package klite.slf4j
 import ch.tutteli.atrium.api.fluent.en_GB.toEqual
 import ch.tutteli.atrium.api.verbs.expect
 import io.mockk.mockk
+import klite.AppScope
 import klite.HttpExchange
+import klite.RouterConfig
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.slf4j.MDC
@@ -47,6 +49,17 @@ class RequestMDCContextTest {
       expect(MDC.get("app")).toEqual("test")
       expect(MDC.get("key")).toEqual(null)
     }
+  }
+
+  @Test fun `AppScope async gets a copy of MDC`() {
+    val context = RequestMDCContext().apply { install(mockk<RouterConfig>(relaxed = true)) }
+    context.run {
+      MDC.put("key", "value")
+      val asyncValue = AppScope.async { MDC.get("key").also { MDC.put("key", "changed") } }.get()
+      expect(asyncValue).toEqual("value")
+      expect(MDC.get("key")).toEqual("value")
+    }
+    expect(AppScope.async { MDC.get("key") }.get()).toEqual(null)
   }
 
   @Test fun `decorator cleans up on exception`() {
