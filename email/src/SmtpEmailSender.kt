@@ -26,9 +26,15 @@ open class SmtpEmailSender(
   },
   private val session: Session = Session.getInstance(props, authenticator.takeIf { smtpUser != null }),
 ): EmailSender {
-  val defaultFrom = Named(Email(Config["MAIL_FROM"]), Config.optional("MAIL_FROM_NAME", translate(Lang.available.first(), "title")))
+  val defaultFrom = defaultFrom(Lang.available.first())
   val bccTo = Config.optional("MAIL_BCC_TO")?.let { InternetAddress(it) }
   private val log = logger()
+
+  /** Sender name is the translated `title`, unless `MAIL_FROM_NAME` is provided */
+  fun defaultFrom(lang: String) = Named(Email(Config["MAIL_FROM"]), Config.optional("MAIL_FROM_NAME") ?: translate(lang, "title"))
+
+  override fun send(to: Email, content: EmailContent, attachments: Map<String, ByteArray>, cc: List<Email>, bcc: List<Email>) =
+    send(to, content.subject, content.fullHtml(), MimeTypes.html, attachments, cc, bcc, content.from ?: defaultFrom(content.lang), content.headers)
 
   override fun send(to: Email, subject: String, body: String, bodyMimeType: String, attachments: Map<String, ByteArray>,
                     cc: List<Email>, bcc: List<Email>, from: Named?, headers: Map<String, String>) {

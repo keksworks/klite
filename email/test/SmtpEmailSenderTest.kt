@@ -7,6 +7,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import klite.Config
+import klite.Email
 import klite.MimeTypes
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
@@ -23,6 +24,34 @@ class SmtpEmailSenderTest {
   @Test fun defaultFrom() {
     val from = sender.defaultFrom
     expect(from.email.value).toEqual("klite@azib.net")
+  }
+
+  @Test fun `sender name is the translated title of the content language by default`() {
+    val configuredName = System.clearProperty("MAIL_FROM_NAME")
+    try {
+      expect(sentFrom(EmailContent("en", "hello"))).toEqual(Named(Email("klite@azib.net"), "Klite Test"))
+      expect(sentFrom(EmailContent("et", "hello"))).toEqual(Named(Email("klite@azib.net"), "Klite näidis"))
+    } finally {
+      Config["MAIL_FROM_NAME"] = configuredName
+    }
+  }
+
+  @Test fun `configured sender name is used for all languages`() {
+    expect(sentFrom(EmailContent("et", "hello"))).toEqual(sender.defaultFrom)
+  }
+
+  @Test fun `sender provided by content takes precedence`() {
+    val custom = Named(Email("custom@azib.net"), "Custom")
+    expect(sentFrom(object: EmailContent("et", "hello") { override val from get() = custom })).toEqual(custom)
+  }
+
+  private fun sentFrom(content: EmailContent): Named {
+    val session = mockk<Session>(relaxed = true)
+    SmtpEmailSender(session = session).send(email, content)
+    val message = slot<MimeMessage>()
+    val toAddress = InternetAddress(email.value)
+    verify { session.getTransport(toAddress).sendMessage(capture(message), [toAddress]) }
+    return message.captured.from.first().toNamed()
   }
 
   @Test fun `send plain text`() = runTest {

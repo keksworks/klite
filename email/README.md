@@ -27,6 +27,9 @@ Then you can send emails like this:
 emailSender.send(Email("recipient@hello.ee"), EmailContent("en", "welcome", mapOf("name" to "John"), URI("https://github.com/login")))
 ```
 
+Emails are sent from `MAIL_FROM` address. The sender name is the `title` label in the language of the email, set `MAIL_FROM_NAME` to use the same name for all languages,
+or override `from` property of `EmailContent`.
+
 Add `emails.footerHtml` label to render a common footer (e.g. legal info or links) at the bottom of all emails.
 `{lang}` is substituted there, e.g. `"footerHtml": "<a href=\"https://example.com/{lang}/terms\">Terms</a>"`.
 Override `footerHtml` property for anything more dynamic.

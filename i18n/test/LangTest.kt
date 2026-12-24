@@ -80,7 +80,7 @@ class LangTest {
 
   @Test fun `translate with fallback`() {
     val translate = Lang.translations("et")
-    expect(translate("title")).toEqual("Klite Test")
+    expect(translate("greeting.helloName")).toEqual("Hello, {name}!")
     expect(translate("greeting.hello")).toEqual("Tere")
   }
 
