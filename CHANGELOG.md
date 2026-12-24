@@ -3,6 +3,7 @@
   * add `-Xcompanion-blocks` in your project, as some Klite classes now use `companion {}` blocks
   * drop `.Companion` in Klite imports, e.g. constants from `klite.StatusCode` and `klite.Decimal`:
     `find . -name '*.kt' -exec sed -i '/^import klite\./s/\.Companion//' {} +`
+  * beware that IntelliJ 2026.3 "Optimize imports" may remove these imports as unused, see [KTIJ-41570](https://youtrack.jetbrains.com/issue/KTIJ-41570) (already fixed, update your IDE when available)
 * server: `kotlinx-coroutines` is no longer a dependency, add it to your project if you use it directly or have annotated `suspend` routes
 * json: add support for `-Xfull-value-classes`, which are treated like data classes, only `@JvmInline` ones are unwrapped to a single value
 * json: `object` subtypes of sealed classes can now be parsed
