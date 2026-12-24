@@ -1,16 +1,16 @@
 # Upcoming 2.2.0
-* core: update to Kotlin 2.5, it is recommended to add `-Xcompanion-blocks-and-extensions` to `freeCompilerArgs` in your project, as some Klite classes now use `companion {}` blocks
-  * replace `import klite.StatusCode.Companion.OK` with `import klite.StatusCode.OK`, `import klite.Decimal.Companion.ZERO` with `import klite.Decimal.ZERO`, etc
-* core/json: support Kotlin 2.5 full value classes (`-Xfull-value-classes`), which are treated like data classes, only `@JvmInline` ones are unwrapped to a single value
+* update to Kotlin 2.5
+  * add `-Xcompanion-blocks-and-extensions` in your project, as some Klite classes now use `companion {}` blocks
+  * drop `.Companion` in Klite imports, e.g. constants from `klite.StatusCode` and `klite.Decimal`
+  * `kotlinx-coroutines` is no longer a dependency, add it to your project if you use it directly
+* json: add support for `-Xfull-value-classes`, which are treated like data classes, only `@JvmInline` ones are unwrapped to a single value
 * json: `object` subtypes of sealed classes can now be parsed
 * json: objects and TS types are now rendered in property declaration, due to the change in Kotlin 2.5.0 reflection
 * email: drop charset declaration from `EmailContent` as some server can re-encode multipart and get confused
 * email: render action button as table with paddings, so it looks nicely in Outlook
 * email: optional common footer for all emails from `emails.footerHtml` label (or overridden `EmailContent.footerHtml`)
-* email: default sender name is now the `title` label in the language of `EmailContent`, not in the first available language, set `MAIL_FROM_NAME` to use the same name for all languages
-* core/server: `kotlinx-coroutines` is no longer a dependency, add it to your project if you use it directly
-  * Annotated `suspend` routes are still supported, using only the Kotlin standard library
-* jdbc: do not fail when querying with `::someField to emptyList()` - pass it to DB and expect it to return empty result
+* email: default sender name is now the `title` label in the language of `EmailContent`, set `MAIL_FROM_NAME` to use the same name for all languages
+* jdbc: do not fail when querying with `::someField to []` - pass it to DB and expect it to return empty result
 
 # 2.1.6
 * json: custom value converters receive the JSON key of the value, so they can render specific properties differently
