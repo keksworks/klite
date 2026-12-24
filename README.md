@@ -152,7 +152,7 @@ Klite builds are available from [jitpack](https://jitpack.io/#keksworks/klite), 
   // needed for some Klite constants/functions, e.g. StatusCode.OK or Decimal.ZERO
   kotlin {
     compilerOptions {
-      freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
+      freeCompilerArgs.add("-Xcompanion-blocks")
     }
   }
 ```
