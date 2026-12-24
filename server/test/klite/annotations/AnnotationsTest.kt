@@ -7,13 +7,22 @@ import ch.tutteli.atrium.api.verbs.expect
 import io.mockk.*
 import klite.*
 import klite.test.CustomAnnotation
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Test
 import java.io.IOException
 import java.io.InputStream
+import java.lang.Thread.currentThread
 import java.math.BigDecimal
 import java.math.BigInteger
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit.SECONDS
 import java.time.LocalDate
 import java.util.*
 import kotlin.reflect.KType
@@ -95,6 +104,17 @@ class AnnotationsTest {
     suspend fun immediate() = "Hello"
     suspend fun delayed(): String { delay(1); return "Hello" }
     suspend fun nothing() = delay(1)
+    suspend fun threads() = buildList {
+      add(currentThread())
+      delay(1)
+      add(currentThread())
+      withContext(Dispatchers.IO) { delay(1) }
+      add(currentThread())
+      coroutineScope { launch { delay(1); add(currentThread()) } }
+    }
+    suspend fun background() = CompletableFuture<String>().also {
+      CoroutineScope(currentCoroutineContext()).launch { delay(50); it.complete("Done") }
+    }
     suspend fun failing(): String = throw IOException("Kaboom!")
     suspend fun failingAfterDelay(): String { delay(1); throw IOException("Kaboom!") }
   }
@@ -104,6 +124,15 @@ class AnnotationsTest {
     expect(FunHandler(routes, SuspendRoutes::immediate)(exchange)).toEqual("Hello")
     expect(FunHandler(routes, SuspendRoutes::delayed)(exchange)).toEqual("Hello")
     expect(FunHandler(routes, SuspendRoutes::nothing)(exchange)).toEqual(Unit)
+  }
+
+  @Test fun `suspend handlers resume in the same thread`() {
+    expect(FunHandler(SuspendRoutes(), SuspendRoutes::threads)(exchange)).toEqual(List(4) { currentThread() })
+  }
+
+  @Test fun `coroutines outliving suspend handlers still resume`() {
+    val result = FunHandler(SuspendRoutes(), SuspendRoutes::background)(exchange) as CompletableFuture<*>
+    expect(result.get(2, SECONDS)).toEqual("Done")
   }
 
   @Test fun `suspend handlers throw original exceptions`() {
