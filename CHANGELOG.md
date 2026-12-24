@@ -2,7 +2,7 @@
 * update to Kotlin 2.5
   * add `-Xcompanion-blocks-and-extensions` in your project, as some Klite classes now use `companion {}` blocks
   * drop `.Companion` in Klite imports, e.g. constants from `klite.StatusCode` and `klite.Decimal`
-  * `kotlinx-coroutines` is no longer a dependency, add it to your project if you use it directly
+  * `kotlinx-coroutines` is no longer a dependency, add it to your project if you use it directly or have annotated `suspend` routes
 * json: add support for `-Xfull-value-classes`, which are treated like data classes, only `@JvmInline` ones are unwrapped to a single value
 * json: `object` subtypes of sealed classes can now be parsed
 * json: objects and TS types are now rendered in property declaration, due to the change in Kotlin 2.5.0 reflection

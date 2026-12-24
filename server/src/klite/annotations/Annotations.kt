@@ -1,6 +1,7 @@
 package klite.annotations
 
 import klite.*
+import kotlinx.coroutines.runBlocking
 import java.io.InputStream
 import java.lang.reflect.InvocationTargetException
 import kotlin.annotation.AnnotationTarget.*
@@ -65,7 +66,7 @@ class FunHandler(val instance: Any, val f: KFunction<*>): (HttpExchange) -> Any?
   val params = f.parameters.map(::Param)
   override fun invoke(e: HttpExchange): Any? = try {
     val args = params.associate { p -> p.p to p.valueFrom(e, instance) }.filter { !it.key.isOptional || it.value != null }
-    if (f.isSuspend) SameThreadRunner().run { f.callSuspendBy(args) }
+    if (f.isSuspend) runBlocking { f.callSuspendBy(args) }
     else f.callBy(args)
   } catch (e: InvocationTargetException) {
     throw e.targetException
