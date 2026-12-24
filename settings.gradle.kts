@@ -18,7 +18,7 @@ dependencyResolutionManagement {
     create("libs") {
       version("kotlin", "2.5.0")
 
-      val coroutines = version("coroutines", "1.9.0")
+      val coroutines = version("coroutines", "1.11.0")
       library("kotlinx-coroutines", "org.jetbrains.kotlinx", "kotlinx-coroutines-jdk8").versionRef(coroutines)
       library("kotlinx-coroutines-test", "org.jetbrains.kotlinx", "kotlinx-coroutines-test").versionRef(coroutines)
       library("kotlinx-serialization-json", "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
