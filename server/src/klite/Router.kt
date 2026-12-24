@@ -1,7 +1,6 @@
 package klite
 
 import klite.RequestMethod.*
-import kotlinx.coroutines.Runnable
 import kotlin.reflect.KAnnotatedElement
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf

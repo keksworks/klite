@@ -2,7 +2,6 @@ package klite.jobs
 
 import klite.*
 import klite.jdbc.*
-import kotlinx.coroutines.Runnable
 import java.lang.Thread.currentThread
 import java.sql.Connection
 import java.sql.SQLException

@@ -5,7 +5,6 @@ import klite.RequestMethod.GET
 import klite.StatusCode.NoContent
 import klite.StatusCode.NotFound
 import klite.StatusCode.OK
-import kotlinx.coroutines.Runnable
 import java.lang.Runtime.getRuntime
 import java.lang.System.nanoTime
 import java.lang.Thread.currentThread

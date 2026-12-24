@@ -8,6 +8,8 @@
 * email: render action button as table with paddings, so it looks nicely in Outlook
 * email: optional common footer for all emails from `emails.footerHtml` label (or overridden `EmailContent.footerHtml`)
 * email: default sender name is now the `title` label in the language of `EmailContent`, not in the first available language, set `MAIL_FROM_NAME` to use the same name for all languages
+* core/server: `kotlinx-coroutines` is no longer a dependency, add it to your project if you use it directly
+  * Annotated `suspend` routes are still supported, using only the Kotlin standard library
 * jdbc: do not fail when querying with `::someField to emptyList()` - pass it to DB and expect it to return empty result
 
 # 2.1.6

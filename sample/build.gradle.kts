@@ -11,6 +11,7 @@ dependencies {
   implementation(project(":oauth"))
   implementation(project(":openapi"))
   implementation(libs.postgresql)
+  implementation(libs.kotlinx.coroutines)
   testImplementation(project(":jdbc-test"))
 }
 

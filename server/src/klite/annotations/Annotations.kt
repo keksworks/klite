@@ -1,11 +1,13 @@
 package klite.annotations
 
 import klite.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import java.io.InputStream
 import java.lang.reflect.InvocationTargetException
+import java.util.concurrent.CompletableFuture
 import kotlin.annotation.AnnotationTarget.*
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.startCoroutine
 import kotlin.reflect.KAnnotatedElement
 import kotlin.reflect.KClass
 import kotlin.reflect.KFunction
@@ -67,10 +69,16 @@ class FunHandler(val instance: Any, val f: KFunction<*>): (HttpExchange) -> Any?
   val params = f.parameters.map(::Param)
   override fun invoke(e: HttpExchange): Any? = try {
     val args = params.associate { p -> p.p to p.valueFrom(e, instance) }.filter { !it.key.isOptional || it.value != null }
-    if (f.isSuspend) runBlocking(Dispatchers.Unconfined) { f.callSuspendBy(args) }
+    if (f.isSuspend) runSuspending { f.callSuspendBy(args) }
     else f.callBy(args)
   } catch (e: InvocationTargetException) {
     throw e.targetException
+  }
+
+  private fun runSuspending(block: suspend () -> Any?): Any? {
+    val result = CompletableFuture<Result<Any?>>()
+    block.startCoroutine(Continuation(EmptyCoroutineContext) { val _ = result.complete(it) })
+    return result.get().getOrThrow()
   }
 }
 

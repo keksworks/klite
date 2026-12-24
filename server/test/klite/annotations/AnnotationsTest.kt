@@ -7,6 +7,7 @@ import ch.tutteli.atrium.api.verbs.expect
 import io.mockk.*
 import klite.*
 import klite.test.CustomAnnotation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import java.io.IOException
@@ -88,5 +89,26 @@ class AnnotationsTest {
 
     every { exchange.body<Any>(any<KType>()) } throws IOException("Kaboom!")
     expect { runBlocking { handler(exchange) } }.toThrow<IllegalArgumentException>().messageToContain("Cannot get body: Kaboom!")
+  }
+
+  class SuspendRoutes {
+    suspend fun immediate() = "Hello"
+    suspend fun delayed(): String { delay(1); return "Hello" }
+    suspend fun nothing() = delay(1)
+    suspend fun failing(): String = throw IOException("Kaboom!")
+    suspend fun failingAfterDelay(): String { delay(1); throw IOException("Kaboom!") }
+  }
+
+  @Test fun `suspend handlers`() {
+    val routes = SuspendRoutes()
+    expect(FunHandler(routes, SuspendRoutes::immediate)(exchange)).toEqual("Hello")
+    expect(FunHandler(routes, SuspendRoutes::delayed)(exchange)).toEqual("Hello")
+    expect(FunHandler(routes, SuspendRoutes::nothing)(exchange)).toEqual(Unit)
+  }
+
+  @Test fun `suspend handlers throw original exceptions`() {
+    val routes = SuspendRoutes()
+    expect { FunHandler(routes, SuspendRoutes::failing)(exchange) }.toThrow<IOException>().messageToContain("Kaboom!")
+    expect { FunHandler(routes, SuspendRoutes::failingAfterDelay)(exchange) }.toThrow<IOException>().messageToContain("Kaboom!")
   }
 }
