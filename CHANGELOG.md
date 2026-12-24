@@ -169,7 +169,7 @@
 * server: workerPool now uses JVM Virtual Threads, Java 21+ is now required, NUM_WORKERS config option is deprecated
   * Most `suspend` modifiers were removed from klite itself
   * Annotated suspend routes are still supported
-  * Use `runBlocking(Dispatchers.Unconfined)` if you need to run suspending functions elsewhere, e.g. in jobs
+  * Use `runBlocking {}` if you need to run suspending functions elsewhere, e.g. in jobs
 * server: ErrorResponse is now RFC 7807 compatible (some fields renamed)
 * server: RequestLogger uses ERROR level for failed requests for easier alert triggering
 * server: remove KeyCipher compatibility with lower-security ECB mode introduced in 1.8.3

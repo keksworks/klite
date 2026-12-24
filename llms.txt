@@ -10,7 +10,7 @@ Klite is a lightweight, non-blocking HTTP framework for Kotlin. It has zero depe
 
 *   Minimalist and simple
 *   Zero dependencies
-*   Non-blocking and coroutine-based
+*   Virtual threads by default, with optional coroutine support
 *   Modular architecture (JSON, JDBC, OpenAPI, etc.)
 *   Built-in dependency injection
 *   Configuration using `.env` files
@@ -121,6 +121,11 @@ Server().apply {
   start()
 }
 ```
+
+### Suspend Functions
+
+Prefer regular blocking functions, as handlers run in virtual threads.
+To call suspend functions, add `kotlinx-coroutines` and use `runBlocking { ... }` without a dispatcher, or declare annotated route methods as `suspend`.
 
 ## 5. JSON
 
