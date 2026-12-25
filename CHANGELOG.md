@@ -1,3 +1,6 @@
+# Unreleased
+* jdbc: @FlattenColumns property can now be nullable (when all it's values are nulls)
+
 # 2.2.0
 * update to Kotlin 2.5
   * add `-Xcompanion-blocks` in your project, as some Klite classes now use `companion {}` blocks
